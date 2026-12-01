@@ -1,0 +1,64 @@
+test_atomic_checkpoint_resume (test_collector.ContractTests.test_atomic_checkpoint_resume) ... GROUP=CASE02_WINDOWS WINDOW=[2026-11-06T00:00:00.000Z, 2026-11-06T12:00:00.000Z) NEW=150 DUP=100 LABELS=150 CHECKPOINT=2026-11-06T12:00:00.000Z
+GROUP=CASE02_WINDOWS WINDOW=[2026-11-06T12:00:00.000Z, 2026-11-07T00:00:00.000Z) NEW=0 DUP=0 LABELS=0 CHECKPOINT=2026-11-07T00:00:00.000Z
+ok
+test_backfill_more_than_100_and_dedup (test_collector.ContractTests.test_backfill_more_than_100_and_dedup) ... GROUP=CASE02_WINDOWS WINDOW=[2026-11-06T00:00:00.000Z, 2026-11-06T12:00:00.000Z) NEW=555 DUP=0 LABELS=555 CHECKPOINT=unchanged (manual backfill)
+GROUP=CASE02_WINDOWS WINDOW=[2026-11-06T12:00:00.000Z, 2026-11-07T00:00:00.000Z) NEW=0 DUP=0 LABELS=0 CHECKPOINT=unchanged (manual backfill)
+GROUP=CASE02_WINDOWS WINDOW=[2026-11-06T00:00:00.000Z, 2026-11-06T12:00:00.000Z) NEW=0 DUP=555 LABELS=0 CHECKPOINT=unchanged (manual backfill)
+GROUP=CASE02_WINDOWS WINDOW=[2026-11-06T12:00:00.000Z, 2026-11-07T00:00:00.000Z) NEW=0 DUP=0 LABELS=0 CHECKPOINT=unchanged (manual backfill)
+ok
+test_changed_backfill_start_resets_checkpoint (test_collector.ContractTests.test_changed_backfill_start_resets_checkpoint) ... ok
+test_changed_filter_does_not_inherit_checkpoint (test_collector.ContractTests.test_changed_filter_does_not_inherit_checkpoint) ... ok
+test_interrupted_backfill_does_not_return_success (test_collector.ContractTests.test_interrupted_backfill_does_not_return_success) ... ok
+test_m2_current_rules_do_not_show_obsolete_labels (test_collector.ContractTests.test_m2_current_rules_do_not_show_obsolete_labels) ... ok
+test_multi_group_raw_and_integrity (test_collector.ContractTests.test_multi_group_raw_and_integrity) ... ok
+test_mutated_source_detected (test_collector.ContractTests.test_mutated_source_detected) ... ok
+test_timestamp_timezone_and_validation (test_collector.ContractTests.test_timestamp_timezone_and_validation) ... ok
+test_case03_request_id_links_across_agents (test_investigation.InvestigationTests.test_case03_request_id_links_across_agents) ... ok
+test_current_groups_view_respects_disabled_rules (test_investigation.InvestigationTests.test_current_groups_view_respects_disabled_rules) ... ok
+test_distant_events_do_not_merge_despite_shared_user (test_investigation.InvestigationTests.test_distant_events_do_not_merge_despite_shared_user) ... ok
+test_empty_production_database_never_claims_success (test_investigation.InvestigationTests.test_empty_production_database_never_claims_success) ... ok
+test_group_boundary_not_crossed_even_with_same_rid (test_investigation.InvestigationTests.test_group_boundary_not_crossed_even_with_same_rid) ... ok
+test_idempotency_preserves_m1_and_analyst_review (test_investigation.InvestigationTests.test_idempotency_preserves_m1_and_analyst_review) ... ok
+test_normalization_and_correlation_from_true_m1_schema (test_investigation.InvestigationTests.test_normalization_and_correlation_from_true_m1_schema) ... ok
+test_reject_invalid_config (test_investigation.InvestigationTests.test_reject_invalid_config) ... ok
+test_rule_mapping_mitre_is_only_hint (test_investigation.InvestigationTests.test_rule_mapping_mitre_is_only_hint) ... ok
+test_same_agent_alone_does_not_merge (test_investigation.InvestigationTests.test_same_agent_alone_does_not_merge) ... ok
+test_sha256_mismatch_fails_without_incident (test_investigation.InvestigationTests.test_sha256_mismatch_fails_without_incident) ... ok
+test_status_show_and_no_secret (test_investigation.InvestigationTests.test_status_show_and_no_secret) ... ok
+test_transitive_incident_span_limit (test_investigation.InvestigationTests.test_transitive_incident_span_limit) ... ok
+test_unknown_future_cve_rule_requires_no_code_change (test_investigation.InvestigationTests.test_unknown_future_cve_rule_requires_no_code_change) ... ok
+test_compat_mode_accepts_known_ca_with_hostname_verification (test_legacy_ca.LegacyCaTests.test_compat_mode_accepts_known_ca_with_hostname_verification) ... LAB_LEGACY_CA_COMPAT enabled: X509_STRICT extension checking relaxed; TLS chain and hostname verification remain enabled
+ok
+test_compat_mode_still_rejects_untrusted_ca (test_legacy_ca.LegacyCaTests.test_compat_mode_still_rejects_untrusted_ca) ... LAB_LEGACY_CA_COMPAT enabled: X509_STRICT extension checking relaxed; TLS chain and hostname verification remain enabled
+ok
+test_compat_mode_still_rejects_wrong_dns_name (test_legacy_ca.LegacyCaTests.test_compat_mode_still_rejects_wrong_dns_name) ... LAB_LEGACY_CA_COMPAT enabled: X509_STRICT extension checking relaxed; TLS chain and hostname verification remain enabled
+ok
+test_strict_default_rejects_legacy_ca (test_legacy_ca.LegacyCaTests.test_strict_default_rejects_legacy_ca) ... ok
+test_artifact_verified_and_fingerprint_changes (test_m4.M4Tests.test_artifact_verified_and_fingerprint_changes) ... ok
+test_mocked_groq_one_assessment_per_evidence_version (test_m4.M4Tests.test_mocked_groq_one_assessment_per_evidence_version) ... ok
+test_multi_source_no_old_or_head_and_dedupe (test_m4.M4Tests.test_multi_source_no_old_or_head_and_dedupe) ... ok
+test_no_matching_agent_or_time (test_m4.M4Tests.test_no_matching_agent_or_time) ... ok
+test_reject_corrupted_m1_hash (test_m4.M4Tests.test_reject_corrupted_m1_hash) ... ok
+test_two_close_sessions_do_not_share_http_or_audit (test_m4.M4Tests.test_two_close_sessions_do_not_share_http_or_audit) ... ok
+test_full_pit_pagination_without_100_limit (test_pit_api.PITTests.test_full_pit_pagination_without_100_limit) ... ok
+test_pit_closes_on_failed_shards (test_pit_api.PITTests.test_pit_closes_on_failed_shards) ... ok
+test_scroll_551_events_and_cleanup (test_scroll_api.ScrollTests.test_scroll_551_events_and_cleanup) ... ok
+test_scroll_cleanup_on_failed_page (test_scroll_api.ScrollTests.test_scroll_cleanup_on_failed_page) ... ok
+test_scroll_rejects_missing_context (test_scroll_api.ScrollTests.test_scroll_rejects_missing_context) ... ok
+test_scroll_rejects_partial_shards (test_scroll_api.ScrollTests.test_scroll_rejects_partial_shards) ... ok
+test_verified_dns_over_loopback (test_tls.TLSTests.test_verified_dns_over_loopback) ... ok
+test_wrong_san_is_rejected (test_tls.TLSTests.test_wrong_san_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 16.710s
+
+OK
+M4_CASE=M4-FF572B631CD74339ACEC STATE=MULTI_SOURCE_TRIAGE_READY ROLES=asset,endpoint,http,network EVIDENCE=5 NEW=yes CHANGED=no
+M4_ARTIFACT_IMPORTED CASE=M4-FF572B631CD74339ACEC KIND=pcap_edge SHA256=10ed5d40683b77120aa6dae31d677f71a7ce75ec7ad1763828a4c4c234f8941d PATH=<repository>/data/m4_artifacts/M4-FF572B631CD74339ACEC/10ed5d40683b-edge.pcap0
+M4_CASE=M4-FF572B631CD74339ACEC STATE=MULTI_SOURCE_TRIAGE_READY ROLES=asset,endpoint,http,network EVIDENCE=5 NEW=yes CHANGED=no
+M4_ASSESSMENT_OK ID=1 CASE=M4-FF572B631CD74339ACEC CLASSIFICATION=suspicious HASH=d1dedcf6c2d1
+M4_AI_SKIPPED_ALREADY_ASSESSED ID=1 CASE=M4-FF572B631CD74339ACEC HASH=d1dedcf6c2d1
+M4_CASE=M4-FF572B631CD74339ACEC STATE=MULTI_SOURCE_TRIAGE_READY ROLES=asset,endpoint,http,network EVIDENCE=5 NEW=yes CHANGED=no
+M4_CASE=M4-FF572B631CD74339ACEC STATE=MULTI_SOURCE_TRIAGE_READY ROLES=asset,endpoint,http,network EVIDENCE=5 NEW=no CHANGED=no
+M4_CASE=M4-FE9FB6DF8073394FC0AB STATE=PARTIAL_EVIDENCE ROLES=network EVIDENCE=1 NEW=yes CHANGED=no
+M4_CASE=M4-262CBF59895C29EA4BDF STATE=MULTI_SOURCE_TRIAGE_READY ROLES=endpoint,http,network EVIDENCE=3 NEW=yes CHANGED=no

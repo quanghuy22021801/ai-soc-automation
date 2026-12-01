@@ -1,0 +1,16 @@
+{
+  "correlation_window_minutes": 15,
+  "max_incident_span_minutes": 60,
+  "max_events_per_run": 50000,
+  "default_rule_weight": 6,
+  "rule_map": {
+    "100210": {"behavior": "firewall_denied_connection", "weight": 8, "mitre": []},
+    "111020": {"behavior": "ssh_authentication_failure", "weight": 8, "mitre": []},
+    "111021": {"behavior": "ssh_repeated_failures", "weight": 12, "mitre": []},
+    "100311": {"behavior": "scripted_discovery", "weight": 10, "mitre": ["T1082"]},
+    "100313": {"behavior": "http_upload_command", "weight": 15, "mitre": []},
+    "100410": {"behavior": "web_unusual_middleware_header", "weight": 5, "mitre": []},
+    "100411": {"behavior": "web_exploitation_pattern", "weight": 10, "mitre": []},
+    "100412": {"behavior": "web_possible_authorization_bypass", "weight": 15, "mitre": []}
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "index_pattern": "wazuh-alerts-*",
+  "time_field": "timestamp",
+  "pagination_mode": "scroll",
+  "poll_seconds": 60,
+  "settle_seconds": 120,
+  "late_arrival_overlap_seconds": 21600,
+  "chunk_hours": 12,
+  "page_size": 250,
+  "groups": {
+    "CASE02_WINDOWS": {
+      "enabled": true,
+      "rule_ids": ["100311", "100313"],
+      "backfill_from": "2026-11-03T00:00:00+07:00"
+    },
+    "CASE03_NEXTJS": {
+      "enabled": true,
+      "rule_ids": ["100410", "100411", "100412"],
+      "backfill_from": "2026-11-07T00:00:00+07:00"
+    },
+    "CASE04_FUTURE": {
+      "enabled": false,
+      "rule_ids": ["999999"],
+      "backfill_from": "2026-11-10T00:00:00+07:00"
+    }
+  }
+}

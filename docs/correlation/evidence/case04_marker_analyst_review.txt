@@ -1,0 +1,102 @@
+Trích từ Pasted text(7).txt trong hội thoại. Chỉ chuẩn hóa khoảng trắng để đọc.
+
+PS C:\Users\ASUS\SOC-AI-BTL> ^C
+PS C:\Users\ASUS\SOC-AI-BTL> Get-Content .\evidence\20261118T081102Z\marker_before.txt
+>> Get-Content .\evidence\20261118T081102Z\marker_after.txt
+/tmp/activeMQ-RCE-success 0 2026-11-15 10:25:14.978083150 +0000
+/tmp/activeMQ-RCE-success 0 2026-11-18 08:20:21.771774835 +0000
+PS C:\Users\ASUS\SOC-AI-BTL> .\.venv\Scripts\python.exe .\app\m4_ai.py review --assessment 2 --decision accepted --analyst soc-analyst --note "Accepted suspicious classification. Correlated network, HTTP and Auditd evidence. PCAP hashes preserved; payload analysis not yet completed. pfSense clock unverified."
+M4_REVIEW_OK ASSESSMENT=2 DECISION=accepted
+PS C:\Users\ASUS\SOC-AI-BTL> .\.venv\Scripts\python.exe .\app\m4_ai.py show --assessment 2
+{
+"id": 2,
+"case_id": "M4-286772AA88BAF4A9C1E1",
+"model": "openai/gpt-oss-120b",
+"created_at_utc": "2026-11-18T10:45:43.435Z",
+"classification": {
+"classification": "suspicious",
+"limitations": [
+"Rule 100423 matches an OpenWire indicator, not all variants of CVE-2023-46604",
+"Process anomaly plus HTTP retrieval alone does not establish complete exploit attribution",
+"Container inventory is context, not exploit proof",
+"Chưa có log chi tiết của ActiveMQ để xác nhận hành vi khai thác",
+"Chưa có bằng chứng về việc tệp /tmp/activeMQ-RCE-success thực sự tồn tại hoặc nội dung"
+],
+"next_checks": [
+"Kiểm tra log của ActiveMQ (các file log broker) để tìm các lỗi hoặc thông báo liên quan tới OpenWire",
+"Xác thực sự tồn tại và nội dung của tệp /tmp/activeMQ-RCE-success trong container",
+"Phân tích gói tin pcap_edge và pcap_bridge để xác định payload OpenWire có chứa lỗ hổng CVE-2023-46604",
+"Thu thập thông tin về tiến trình liên quan tới PID 549402 để xác định nguồn gốc lệnh touch",
+"So sánh dấu thời gian các sự kiện để xác định chuỗi tấn công"
+],
+"observations": [
+{
+"evidence_refs": [
+"E01"
+],
+"finding": "Xác định container ActiveMQ đang chạy (ID: b2268ded..., tên: /socv3-case04-activemq, image vulhub/activemq:5.17.3)"
+},
+{
+"evidence_refs": [
+"E02",
+"E03"
+],
+"finding": "Cảnh báo mạng cho thấy cố gắng kết nối tới dịch vụ ActiveMQ (IP 10.10.10.20, port 61626) với chữ ký SOCV3 CASE04 Possible ActiveMQ OpenWire RCE attempt"
+},
+{
+"evidence_refs": [
+"E04",
+"E05"
+],
+"finding": "Hai yêu cầu HTTP GET tới /poc.xml trên địa chỉ 172.18.0.1:6666 được trả về 200 OK"
+},
+{
+"evidence_refs": [
+"E06",
+"E07"
+],
+"finding": "Lệnh `touch /tmp/activeMQ-RCE-success` được thực thi trên container, ghi nhận thành công trong audit logs"
+}
+],
+"summary": "Phát hiện các dấu hiệu khả nghi liên quan tới nỗ lực khai thác lỗ hổng OpenWire RCE trên ActiveMQ, bao gồm cảnh báo mạng, yêu cầu HTTP tới /poc.xml và lệnh tạo tệp trên endpoint, nhưng chưa đủ chứng cứ để khẳng định thành công khai thác."
+},
+"evidence_map": {
+"E01": {
+"sha256": "637a7206fcf0a6d983ff37e4e2c6c7082a54d59803ae05ef2c1e505b414ac51e",
+"source_id": "wazuh-alerts-4.x-2026.11.18::BxOX7aEB9X-shU9lnzib"
+},
+"E02": {
+"sha256": "5bba1fd5dc387fcd2f783f7b73ba9c0ad2f3de03f2eebc3180b7cb88ec2d40c1",
+"source_id": "wazuh-alerts-4.x-2026.11.18::2xO-7aEB9X-shU9lPVvV"
+},
+"E03": {
+"sha256": "12dc19cfd011cb4d2f6eecd926bee0a8501703d6444f8d245a25611f0f1b3576",
+"source_id": "wazuh-alerts-4.x-2026.11.18::5BO-7aEB9X-shU9lPVvV"
+},
+"E04": {
+"sha256": "4ef6c792832e8f4a246c7ec1be98dfbcfba4c2215105998efe8114a43c1aa934",
+"source_id": "wazuh-alerts-4.x-2026.11.18::5RO-7aEB9X-shU9lQVu_"
+},
+"E05": {
+"sha256": "fa9b42557f8db0626b1b69822752c531b4b6cdd08f1e1d3556669142c9a6beb9",
+"source_id": "wazuh-alerts-4.x-2026.11.18::5hO-7aEB9X-shU9lQVu_"
+},
+"E06": {
+"sha256": "3f7901ebaad5442c846dd998359b9931f8098bd84b40225e542fd68f104e2bb3",
+"source_id": "wazuh-alerts-4.x-2026.11.18::AxO-7aEB9X-shU9lSVyU"
+},
+"E07": {
+"sha256": "35a3deaef2a0ba970aec11181a0812a348cd0003b877681fa94124166a63e52f",
+"source_id": "wazuh-alerts-4.x-2026.11.18::DhO-7aEB9X-shU9lSVyU"
+}
+},
+"reviews": [
+{
+"reviewed_at_utc": "2026-11-18T10:58:17.442Z",
+"analyst": "soc-analyst",
+"decision": "accepted",
+"note": "Accepted suspicious classification. Correlated network, HTTP and Auditd evidence. PCAP hashes preserved; payload analysis not yet completed. pfSense clock unverified."
+}
+]
+}
+PS C:\Users\ASUS\SOC-AI-BTL>

@@ -1,0 +1,12 @@
+{
+  "index_pattern": "wazuh-alerts-*",
+  "time_field": "timestamp",
+  "pagination_mode": "scroll",
+  "groups": {
+    "CASE04_ACTIVEMQ_VALIDATION": {
+      "enabled": true,
+      "rule_ids": ["100421"],
+      "backfill_from": "2026-11-12T06:00:00Z"
+    }
+  }
+}

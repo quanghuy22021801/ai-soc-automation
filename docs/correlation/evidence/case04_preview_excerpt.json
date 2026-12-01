@@ -1,0 +1,200 @@
+{
+  "case_id": "M4-286772AA88BAF4A9C1E1",
+  "eligible": true,
+  "reason": "READY_FULL",
+  "hash": "8f80e512a5037d3f982c0b9edd6599060550174868a4ab80963b0505cdea59b6",
+  "input": {
+    "scope": "investigation",
+    "case_id": "M4-286772AA88BAF4A9C1E1",
+    "profile": "CASE04_ACTIVEMQ",
+    "correlation_status": "MULTI_SOURCE_TRIAGE_READY",
+    "evidence": [
+      {
+        "ref": "E01",
+        "role": "asset",
+        "rule_id": "100425",
+        "timestamp_utc": "2026-11-18T07:38:08.000Z",
+        "wazuh_timestamp_utc": "2026-11-18T07:38:17.880Z",
+        "observed_fields": {
+          "data.container_id": "b2268dedbdcf8d2204f9b105ffb6390bf7e556724ce53929ea0b7de71c9a9f08",
+          "data.container_name": "/socv3-case04-activemq",
+          "data.image": "vulhub/activemq:5.17.3",
+          "data.host_pid": "42154",
+          "data.networks": "{\"socv3-case04-net\":{\"ip\":\"172.18.0.2\"}}",
+          "data.timestamp_utc": "2026-11-18T07:38:08Z"
+        },
+        "evidence_class": "context_only"
+      },
+      {
+        "ref": "E02",
+        "role": "network",
+        "rule_id": "100423",
+        "timestamp_utc": "2026-11-18T08:20:18.882Z",
+        "wazuh_timestamp_utc": "2026-11-18T08:20:28.429Z",
+        "observed_fields": {
+          "data.alert.signature_id": "10046604",
+          "data.alert.signature": "SOCV3 CASE04 Possible ActiveMQ OpenWire RCE attempt",
+          "data.src_ip": "10.10.20.40",
+          "data.src_port": "51288",
+          "data.dest_ip": "10.10.10.20",
+          "data.dest_port": "61626",
+          "data.flow_id": "665924623751004.000000",
+          "data.in_iface": "ens34",
+          "data.timestamp": "2026-11-18T15:20:18.882286+0700"
+        },
+        "evidence_class": "detection_or_telemetry"
+      },
+      {
+        "ref": "E03",
+        "role": "network",
+        "rule_id": "100423",
+        "timestamp_utc": "2026-11-18T08:20:18.882Z",
+        "wazuh_timestamp_utc": "2026-11-18T08:20:28.678Z",
+        "observed_fields": {
+          "data.alert.signature_id": "10046604",
+          "data.alert.signature": "SOCV3 CASE04 Possible ActiveMQ OpenWire RCE attempt",
+          "data.src_ip": "10.10.20.40",
+          "data.src_port": "51288",
+          "data.dest_ip": "10.10.10.20",
+          "data.dest_port": "61626",
+          "data.flow_id": "665924623751004.000000",
+          "data.in_iface": "ens34",
+          "data.timestamp": "2026-11-18T15:20:18.882286+0700"
+        },
+        "evidence_class": "detection_or_telemetry"
+      },
+      {
+        "ref": "E04",
+        "role": "http",
+        "rule_id": "100424",
+        "timestamp_utc": "2026-11-18T08:20:19.240Z",
+        "wazuh_timestamp_utc": "2026-11-18T08:20:28.830Z",
+        "observed_fields": {
+          "data.src_ip": "172.18.0.2",
+          "data.src_port": "38488",
+          "data.dst_ip": "172.18.0.1",
+          "data.dst_port": "6666",
+          "data.method": "GET",
+          "data.uri": "/poc.xml",
+          "data.status": "200",
+          "data.timestamp_utc": "2026-11-18T08:20:19.240897+00:00"
+        },
+        "evidence_class": "detection_or_telemetry"
+      },
+      {
+        "ref": "E05",
+        "role": "http",
+        "rule_id": "100424",
+        "timestamp_utc": "2026-11-18T08:20:19.268Z",
+        "wazuh_timestamp_utc": "2026-11-18T08:20:28.830Z",
+        "observed_fields": {
+          "data.src_ip": "172.18.0.2",
+          "data.src_port": "38490",
+          "data.dst_ip": "172.18.0.1",
+          "data.dst_port": "6666",
+          "data.method": "GET",
+          "data.uri": "/poc.xml",
+          "data.status": "200",
+          "data.timestamp_utc": "2026-11-18T08:20:19.268716+00:00"
+        },
+        "evidence_class": "detection_or_telemetry"
+      },
+      {
+        "ref": "E06",
+        "role": "endpoint",
+        "rule_id": "100422",
+        "timestamp_utc": "2026-11-18T08:20:31.557Z",
+        "wazuh_timestamp_utc": "2026-11-18T08:20:31.557Z",
+        "observed_fields": {
+          "data.audit.cwd": "/opt/activemq",
+          "data.audit.exe": "/bin/touch",
+          "data.audit.pid": "549402",
+          "data.audit.ppid": "42222",
+          "data.audit.execve": "{\"a0\":\"touch\",\"a1\":\"/tmp/activeMQ-RCE-success\",\"argc\":\"2\"}",
+          "data.audit.command": "touch",
+          "data.audit.success": "yes",
+          "data.audit.key": "socv3_exec"
+        },
+        "evidence_class": "detection_or_telemetry"
+      },
+      {
+        "ref": "E07",
+        "role": "endpoint",
+        "rule_id": "100422",
+        "timestamp_utc": "2026-11-18T08:20:31.583Z",
+        "wazuh_timestamp_utc": "2026-11-18T08:20:31.583Z",
+        "observed_fields": {
+          "data.audit.cwd": "/opt/activemq",
+          "data.audit.exe": "/bin/touch",
+          "data.audit.pid": "549402",
+          "data.audit.ppid": "42222",
+          "data.audit.execve": "{\"a0\":\"touch\",\"a1\":\"/tmp/activeMQ-RCE-success\",\"argc\":\"2\"}",
+          "data.audit.command": "touch",
+          "data.audit.success": "yes",
+          "data.audit.key": "socv3_exec"
+        },
+        "evidence_class": "detection_or_telemetry"
+      }
+    ],
+    "context": {
+      "pfSense_clock": "unverified; do not correlate by its log timestamp",
+      "forensic_artifacts": [
+        {
+          "kind": "pcap_edge",
+          "filename": "9ffb8668ccf7-edge.pcap0",
+          "sha256": "9ffb8668ccf772cc68d667a1619c6310c2cd8d1e85b3afdd57fefc5335836791"
+        },
+        {
+          "kind": "pcap_bridge",
+          "filename": "bc41bef4ad2e-bridge.pcap0",
+          "sha256": "bc41bef4ad2e1ce00066c45f0ae342cbe1039c31d6761c39302f42299ceabc70"
+        },
+        {
+          "kind": "marker_before",
+          "filename": "bde589f23071-marker_before.txt",
+          "sha256": "bde589f2307101cf369a5453cb28e3ab1d214e5c75201e70aeda46e2930d7959"
+        },
+        {
+          "kind": "marker_after",
+          "filename": "46f8e31b8422-marker_after.txt",
+          "sha256": "46f8e31b8422c7dcca86c8f69366486c21333afc26c60414ecd796147c1ae25e"
+        }
+      ],
+      "limitations": [
+        "Rule 100423 matches an OpenWire indicator, not all variants of CVE-2023-46604",
+        "Process anomaly plus HTTP retrieval alone does not establish complete exploit attribution",
+        "Container inventory is context, not exploit proof"
+      ]
+    }
+  },
+  "map": {
+    "E01": {
+      "source_id": "wazuh-alerts-4.x-2026.11.18::BxOX7aEB9X-shU9lnzib",
+      "sha256": "637a7206fcf0a6d983ff37e4e2c6c7082a54d59803ae05ef2c1e505b414ac51e"
+    },
+    "E02": {
+      "source_id": "wazuh-alerts-4.x-2026.11.18::2xO-7aEB9X-shU9lPVvV",
+      "sha256": "5bba1fd5dc387fcd2f783f7b73ba9c0ad2f3de03f2eebc3180b7cb88ec2d40c1"
+    },
+    "E03": {
+      "source_id": "wazuh-alerts-4.x-2026.11.18::5BO-7aEB9X-shU9lPVvV",
+      "sha256": "12dc19cfd011cb4d2f6eecd926bee0a8501703d6444f8d245a25611f0f1b3576"
+    },
+    "E04": {
+      "source_id": "wazuh-alerts-4.x-2026.11.18::5RO-7aEB9X-shU9lQVu_",
+      "sha256": "4ef6c792832e8f4a246c7ec1be98dfbcfba4c2215105998efe8114a43c1aa934"
+    },
+    "E05": {
+      "source_id": "wazuh-alerts-4.x-2026.11.18::5hO-7aEB9X-shU9lQVu_",
+      "sha256": "fa9b42557f8db0626b1b69822752c531b4b6cdd08f1e1d3556669142c9a6beb9"
+    },
+    "E06": {
+      "source_id": "wazuh-alerts-4.x-2026.11.18::AxO-7aEB9X-shU9lSVyU",
+      "sha256": "3f7901ebaad5442c846dd998359b9931f8098bd84b40225e542fd68f104e2bb3"
+    },
+    "E07": {
+      "source_id": "wazuh-alerts-4.x-2026.11.18::DhO-7aEB9X-shU9lSVyU",
+      "sha256": "35a3deaef2a0ba970aec11181a0812a348cd0003b877681fa94124166a63e52f"
+    }
+  }
+}

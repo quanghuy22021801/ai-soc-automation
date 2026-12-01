@@ -1,0 +1,42 @@
+{
+  "profiles": [
+    {
+      "name": "CASE04_ACTIVEMQ",
+      "description": "Apache ActiveMQ Classic OpenWire suspicious class loading with HTTP XML retrieval and process execution",
+      "agent_id": "001",
+      "session_gap_seconds": 75,
+      "window_before_seconds": 45,
+      "window_after_seconds": 180,
+      "assessment_settle_seconds": 120,
+      "minimum_roles_for_assessment": ["network", "http", "endpoint"],
+      "sources": [
+        {
+          "role": "network",
+          "rule_id": "100423",
+          "anchor": true,
+          "match": {"data.alert.signature_id": "10046604", "data.dest_ip": "10.10.10.20", "data.dest_port": "61626"},
+          "expose": ["data.alert.signature_id", "data.alert.signature", "data.src_ip", "data.src_port", "data.dest_ip", "data.dest_port", "data.flow_id", "data.in_iface", "data.timestamp"]
+        },
+        {
+          "role": "http",
+          "rule_id": "100424",
+          "match": {"data.event_type": "socv3_http_access", "data.method": "GET", "data.uri": "/poc.xml", "data.status": "200", "data.src_ip": "172.18.0.2", "data.dst_ip": "172.18.0.1"},
+          "expose": ["data.src_ip", "data.src_port", "data.dst_ip", "data.dst_port", "data.method", "data.uri", "data.status", "data.timestamp_utc"]
+        },
+        {
+          "role": "endpoint",
+          "rule_id": "100422",
+          "match": {"data.audit.cwd": {"prefix": "/opt/activemq"}, "data.audit.success": "yes", "data.audit.exe": {"in": ["/bin/touch", "/usr/bin/touch", "/bin/sh", "/bin/bash", "/usr/bin/curl", "/usr/bin/wget"]}},
+          "expose": ["data.audit.cwd", "data.audit.exe", "data.audit.pid", "data.audit.ppid", "data.audit.execve", "data.audit.command", "data.audit.success", "data.audit.key"]
+        },
+        {
+          "role": "asset",
+          "rule_id": "100425",
+          "context_only": true,
+          "match": {"data.event_type": "socv3_docker_inventory", "data.container_name": {"contains": "socv3-case04-activemq"}},
+          "expose": ["data.container_id", "data.container_name", "data.image", "data.host_pid", "data.networks", "data.timestamp_utc"]
+        }
+      ]
+    }
+  ]
+}
