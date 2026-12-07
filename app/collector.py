@@ -82,6 +82,27 @@ class Group:
     rules: tuple[str, ...]
     from_utc: datetime
     enabled: bool = True
+    # Generic (behaviour) selection: rule.level >= min_level OR rule.groups in rule_groups.
+    # Used when rules is empty, so new detections are collected without editing rule-ID lists.
+    min_level: int | None = None
+    rule_groups: tuple[str, ...] = ()
+    exclude_rules: tuple[str, ...] = ()
+
+    @property
+    def generic(self) -> bool:
+        return not self.rules
+
+    def accepts(self, src: dict[str, Any]) -> bool:
+        rule_id = str(get_nested(src, "rule", "id"))
+        if self.rules:
+            return rule_id in self.rules
+        if rule_id in self.exclude_rules:
+            return False
+        level = get_nested(src, "rule", "level")
+        groups = get_nested(src, "rule", "groups") or []
+        by_level = self.min_level is not None and str(level).isdigit() and int(level) >= self.min_level
+        by_group = bool(set(map(str, groups if isinstance(groups, list) else [groups])) & set(self.rule_groups))
+        return by_level or by_group
 
 
 @dataclass(frozen=True)
@@ -104,10 +125,18 @@ def load_settings(config_path: Path) -> Settings:
     for name, val in doc["groups"].items():
         if not name or not isinstance(val, dict):
             raise ValueError("Each group needs a name and object configuration")
-        rules = tuple(sorted({str(r) for r in val["rule_ids"]}))
-        if not rules or any(not r.isdigit() for r in rules):
-            raise ValueError(f"{name}: rule_ids must be non-empty numeric strings")
-        groups.append(Group(name, rules, parse_time(val["backfill_from"]), bool(val.get("enabled", True))))
+        rules = tuple(sorted({str(r) for r in val.get("rule_ids", [])}))
+        min_level = val.get("min_level")
+        rule_groups = tuple(sorted({str(g) for g in val.get("rule_groups", [])}))
+        exclude = tuple(sorted({str(r) for r in val.get("exclude_rule_ids", [])}))
+        if any(not r.isdigit() for r in rules + exclude):
+            raise ValueError(f"{name}: rule ids must be numeric strings")
+        if not rules and min_level is None and not rule_groups:
+            raise ValueError(f"{name}: needs rule_ids, or min_level / rule_groups for a generic group")
+        if min_level is not None and not (0 <= int(min_level) <= 16):
+            raise ValueError(f"{name}: min_level must be 0..16")
+        groups.append(Group(name, rules, parse_time(val["backfill_from"]), bool(val.get("enabled", True)),
+                            int(min_level) if min_level is not None else None, rule_groups, exclude))
     if not groups:
         raise ValueError("Define at least one detection group")
     out = Settings(
@@ -138,11 +167,14 @@ def load_settings(config_path: Path) -> Settings:
 
 def fingerprint(group: Group, settings: Settings) -> str:
     # New rule membership must NOT silently inherit a checkpoint from the old filter.
-    return sha256(canonical_json({
+    doc = {
         "group": group.name, "rules": group.rules,
         "index": settings.index_pattern, "time_field": settings.time_field,
         "backfill_from_utc": iso(group.from_utc),
-    }))
+    }
+    if group.generic:  # fixed rule-ID groups keep their historical fingerprint
+        doc.update({"min_level": group.min_level, "rule_groups": group.rule_groups, "exclude": group.exclude_rules})
+    return sha256(canonical_json(doc))
 
 
 class VerifiedHostAdapter(HTTPAdapter):
@@ -258,10 +290,18 @@ class Indexer:
 
     @staticmethod
     def _query(settings: Settings, group: Group, start: datetime, end: datetime) -> dict[str, Any]:
-        return {"bool": {"filter": [
-            {"range": {settings.time_field: {"gte": iso(start), "lt": iso(end)}}},
-            {"terms": {"rule.id": list(group.rules)}},
-        ]}}
+        time_filter = {"range": {settings.time_field: {"gte": iso(start), "lt": iso(end)}}}
+        if not group.generic:
+            return {"bool": {"filter": [time_filter, {"terms": {"rule.id": list(group.rules)}}]}}
+        should = []
+        if group.min_level is not None:
+            should.append({"range": {"rule.level": {"gte": group.min_level}}})
+        if group.rule_groups:
+            should.append({"terms": {"rule.groups": list(group.rule_groups)}})
+        query = {"bool": {"filter": [time_filter, {"bool": {"should": should, "minimum_should_match": 1}}]}}
+        if group.exclude_rules:
+            query["bool"]["must_not"] = [{"terms": {"rule.id": list(group.exclude_rules)}}]
+        return query
 
     def iterate(self, settings: Settings, group: Group,
                 start: datetime, end: datetime) -> Iterable[dict[str, Any]]:
@@ -309,7 +349,10 @@ class Indexer:
                 try:
                     self.api("DELETE", "/_search/scroll", data={"scroll_id": [scroll_id]})
                 except (requests.RequestException, RuntimeError, PermissionError) as exc:
-                    LOG.warning("Could not clear scroll context (expires automatically): %s", exc)
+                    if not getattr(Indexer, "_scroll_clear_warned", False):
+                        Indexer._scroll_clear_warned = True
+                        LOG.warning("Could not clear scroll context (expires automatically; read-only role "
+                                    "has no clear-scroll right, harmless; shown once): %s", exc)
 
     def _iterate_pit(self, settings: Settings, group: Group,
                      start: datetime, end: datetime) -> Iterable[dict[str, Any]]:
@@ -456,7 +499,7 @@ class EvidenceDB:
                 raw_timestamp = src.get(time_field)
                 if rule_id is None or raw_timestamp is None:
                     raise ValueError(f"Hit {idx}/{docid} lacks rule.id/timestamp; checkpoint not advanced")
-                if str(rule_id) not in group.rules:
+                if not group.accepts(src):
                     raise RuntimeError(f"Out-of-filter hit {idx}/{docid}: rule={rule_id}, group={group.name}")
                 raw = canonical_json(src)
                 digest = sha256(raw)

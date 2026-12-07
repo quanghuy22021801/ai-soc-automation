@@ -1,0 +1,408 @@
+{
+  "_doc": "Single main config for the AI SOC pipeline (correlation, normalization, behaviour, enrichment, priority, AI agents, response, integrations). Secrets live only in .env.",
+  "log_level": "INFO",
+  "correlation": {
+    "enabled": true,
+    "gap_minutes": 15,
+    "exclude_rule_ids": [
+      "100420",
+      "100421",
+      "100425",
+      "100426"
+    ],
+    "assessment_settle_seconds": 120,
+    "assessment_context": {
+      "pfSense_clock": "unverified; do not correlate by its log timestamp",
+      "limitations": [
+        "Entity correlation only links alerts that share a source IP or a host within the time gap; it does not prove they are one attack chain",
+        "A network signature match shows an attempt, not that exploitation succeeded",
+        "Enrichment (reputation, asset criticality, patch status) is context supplied by configuration and lookups, not evidence of compromise"
+      ]
+    },
+    "expose": [
+      "rule.description",
+      "rule.level",
+      "data.src_ip",
+      "data.src_port",
+      "data.dest_ip",
+      "data.dest_port",
+      "data.proto",
+      "data.alert.signature_id",
+      "data.alert.signature",
+      "data.alert.category",
+      "data.alert.action",
+      "data.http.hostname",
+      "data.http.http_method",
+      "data.http.url",
+      "data.http.http_user_agent",
+      "data.http.status",
+      "data.method",
+      "data.uri",
+      "data.status",
+      "data.dst_ip",
+      "data.audit.exe",
+      "data.audit.cwd",
+      "data.audit.command",
+      "data.audit.execve",
+      "data.audit.success",
+      "data.timestamp",
+      "data.timestamp_utc",
+      "data.log",
+      "data.audit.uid",
+      "data.audit.euid",
+      "data.audit.key"
+    ],
+    "anchor_min_level": 7,
+    "non_anchor_groups": [
+      "sca",
+      "syscheck",
+      "ossec",
+      "rootcheck",
+      "policy_monitoring",
+      "docker",
+      "systemd",
+      "vulnerability-detector",
+      "pam",
+      "sshd",
+      "dpkg"
+    ],
+    "non_anchor_rule_ids": [
+      "80710"
+    ],
+    "own_asset_block_groups": [
+      "pfsense",
+      "firewall"
+    ],
+    "dedup_seconds": 60,
+    "_note": "Default path for every alert. An alert opens a case only if level >= anchor_min_level and none of its rule.groups is in non_anchor_groups; weaker alerts only join a case through the same source IP. Legacy fixed profiles (m4_profiles.json) run first and own their alerts.",
+    "user_key_ignore": [
+      "root",
+      "system",
+      "nobody",
+      "-",
+      "daemon",
+      "www-data"
+    ]
+  },
+  "untrusted_fields": [
+    "data.uri",
+    "data.url",
+    "data.http.url",
+    "data.http.http_user_agent",
+    "data.http.hostname",
+    "data.http.http_refer",
+    "data.user_agent",
+    "data.audit.command",
+    "data.audit.execve",
+    "data.audit.proctitle",
+    "full_log",
+    "data.command",
+    "data.query",
+    "data.log"
+  ],
+  "rules": {
+    "100422": {
+      "role": "endpoint",
+      "mitre": [
+        {
+          "id": "T1059.004",
+          "name": "Command and Scripting Interpreter: Unix Shell"
+        }
+      ]
+    },
+    "100423": {
+      "role": "network",
+      "mitre": [
+        {
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ]
+    },
+    "100424": {
+      "role": "http",
+      "mitre": [
+        {
+          "id": "T1105",
+          "name": "Ingress Tool Transfer"
+        }
+      ]
+    },
+    "100425": {
+      "role": "asset",
+      "mitre": []
+    },
+    "100426": {
+      "role": "asset",
+      "mitre": []
+    },
+    "100601": {
+      "role": "network",
+      "mitre": [
+        {
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "id": "T1083",
+          "name": "File and Directory Discovery"
+        }
+      ]
+    },
+    "86601": {
+      "role": "network",
+      "mitre": []
+    },
+    "100602": {
+      "role": "http",
+      "mitre": [
+        {
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ]
+    },
+    "100603": {
+      "role": "endpoint",
+      "mitre": [
+        {
+          "id": "T1059.004",
+          "name": "Command and Scripting Interpreter: Unix Shell"
+        }
+      ]
+    }
+  },
+  "normalize": {
+    "fields": {
+      "src_ip": [
+        "data.src_ip",
+        "data.srcip",
+        "data.flow.src_ip",
+        "data.win.eventdata.sourceIp",
+        "data.alert.source.ip"
+      ],
+      "src_port": [
+        "data.src_port",
+        "data.srcport",
+        "data.win.eventdata.sourcePort"
+      ],
+      "dst_ip": [
+        "data.dest_ip",
+        "data.dst_ip",
+        "data.dstip",
+        "data.flow.dest_ip",
+        "data.win.eventdata.destinationIp"
+      ],
+      "dst_port": [
+        "data.dest_port",
+        "data.dst_port",
+        "data.dstport",
+        "data.win.eventdata.destinationPort"
+      ],
+      "user": [
+        "data.srcuser",
+        "data.dstuser",
+        "data.win.eventdata.targetUserName",
+        "data.win.eventdata.user",
+        "data.audit.auid_name"
+      ],
+      "process_exe": [
+        "data.audit.exe",
+        "data.win.eventdata.image"
+      ],
+      "process_cmd": [
+        "data.audit.command",
+        "data.win.eventdata.commandLine"
+      ],
+      "process_pid": [
+        "data.audit.pid",
+        "data.win.eventdata.processId"
+      ],
+      "process_ppid": [
+        "data.audit.ppid",
+        "data.win.eventdata.parentProcessId"
+      ],
+      "process_uid": [
+        "data.audit.uid",
+        "data.audit.euid"
+      ],
+      "process_parent_exe": [
+        "data.audit.parent_exe",
+        "data.win.eventdata.parentImage"
+      ],
+      "process_cwd": [
+        "data.audit.cwd"
+      ],
+      "url": [
+        "data.http.url",
+        "data.url",
+        "data.uri"
+      ],
+      "http_method": [
+        "data.http.http_method",
+        "data.method"
+      ],
+      "http_status": [
+        "data.http.status",
+        "data.status"
+      ],
+      "user_agent": [
+        "data.http.http_user_agent",
+        "data.user_agent"
+      ],
+      "container": [
+        "data.container_name",
+        "data.docker.Actor.Attributes.name",
+        "data.Actor.Attributes.name"
+      ],
+      "docker_action": [
+        "data.docker.Action",
+        "data.Action"
+      ],
+      "signature": [
+        "data.alert.signature"
+      ],
+      "category_hint": [
+        "data.alert.category"
+      ]
+    },
+    "category_by_group": {
+      "ids": "network",
+      "suricata": "network",
+      "network_detection": "network",
+      "pfsense": "network",
+      "firewall": "network",
+      "web": "http",
+      "accesslog": "http",
+      "web_attack": "http",
+      "audit": "endpoint",
+      "sysmon": "endpoint",
+      "windows": "endpoint",
+      "authentication_failed": "auth",
+      "authentication_failures": "auth",
+      "authentication_success": "auth",
+      "sshd": "auth",
+      "pam": "auth",
+      "docker": "asset"
+    },
+    "_note": "New log sources need only new paths here (or a rules entry); no code change."
+  },
+  "behavior": {
+    "attack_groups": [
+      "ids",
+      "attack",
+      "web_attack",
+      "exploit_attempt",
+      "network_detection",
+      "web"
+    ],
+    "web_service_users": [
+      "daemon",
+      "www-data",
+      "apache",
+      "nginx",
+      "httpd",
+      "tomcat",
+      "activemq"
+    ],
+    "web_service_uids": [
+      "1",
+      "33",
+      "48",
+      "101"
+    ],
+    "web_server_parents": [
+      "httpd",
+      "apache2",
+      "nginx",
+      "php-fpm",
+      "java",
+      "tomcat",
+      "node",
+      "python3"
+    ],
+    "admin_parents": [
+      "runc",
+      "containerd-shim",
+      "containerd-shim-runc-v2",
+      "sudo",
+      "sshd",
+      "docker",
+      "dockerd"
+    ],
+    "causal_window_seconds": 60,
+    "docker_exec_window_seconds": 15,
+    "outbound_window_minutes": 15,
+    "outbound_min_level": 5,
+    "success_http_min": 200,
+    "success_http_max": 299,
+    "failed_http_min": 400,
+    "outbound_groups": [
+      "outbound"
+    ],
+    "_note": "CVE-agnostic: success needs a 2xx answer to an attack request, a process run by a web-service user right after an attack (or whose parent is the web server), or an outbound connection from the attacked host. docker exec / sudo / exec before the attack are admin activity."
+  },
+  "enrichment": {
+    "assets_file": "config/assets.json",
+    "abuseipdb": {
+      "enabled": true,
+      "max_age_days": 90,
+      "cache_hours": 24,
+      "timeout_seconds": 6
+    }
+  },
+  "priority": {
+    "notify_min_priority": "P2",
+    "notify_without_ai_after_seconds": 600,
+    "notify_max_case_age_hours": 24
+  },
+  "agent": {
+    "enabled": true,
+    "max_steps": 6,
+    "run_for_priorities": [
+      "P1",
+      "P2"
+    ],
+    "indexer_max_hits": 20,
+    "lookback_minutes": 30,
+    "few_shot_feedback": 5,
+    "reasoning_effort": "low",
+    "settle_seconds": 120,
+    "pause_between_cases_seconds": 0,
+    "_note": "L2 agent: read-only tools (query_alerts, process_lookup, threat_intel), at most max_steps tool calls per run, once per evidence hash. Verdict only raises priority."
+  },
+  "response": {
+    "never_block": [
+      "10.10.10.10",
+      "127.0.0.1",
+      "192.168.210.1",
+      "10.10.40.10",
+      "10.10.10.30",
+      "192.168.210.254"
+    ],
+    "execute_live": false,
+    "pfsense": {
+      "base_url": "https://192.168.210.254",
+      "alias_name": "SOC_BLOCKLIST",
+      "verify_tls": false,
+      "_note": "pfSense-pkg-RESTAPI v2 on 192.168.210.254 (verified GET /api/v2/firewall/aliases = 200, SOC_BLOCKLIST id 10 on 2026-12-05). verify_tls=false: lab self-signed cert. Key in .env PFSENSE_API_KEY. Live only when execute_live=true AND --live."
+    },
+    "docker_host": {
+      "ssh_target": "socisolate@soc-docker",
+      "isolate_mode": "pause",
+      "_note": "Needs DEPLOY_LAB_VI.md section 3 (user socisolate + forced-command key, ~/.ssh/config Host soc-docker). Executed only by soc_actions.py execute --live after approval.",
+      "network": ""
+    },
+    "_note_never_block": "Admin PC (ADMIN_PC), PAM server and PAM test client from pfSense aliases; never proposed or executed as block targets."
+  },
+  "integrations": {
+    "telegram": {
+      "enabled": true
+    },
+    "thehive": {
+      "enabled": false,
+      "url": "",
+      "_note": "key in .env THEHIVE_API_KEY"
+    }
+  }
+}

@@ -226,11 +226,11 @@ def validate_output(result, payload):
     return result
 
 
-def request_assessment(payload, model, key):
+def request_assessment(payload, model, key, instructions=INSTRUCTIONS):
     data = {
         "model": model,
         "messages": [
-            {"role": "system", "content": INSTRUCTIONS},
+            {"role": "system", "content": instructions},
             {"role": "user", "content": json_text(payload)},
         ],
         "response_format": OUTPUT_FORMAT,
@@ -245,7 +245,12 @@ def request_assessment(payload, model, key):
             response = client.getresponse()
             if response.status != 200:
                 hint = GROQ_HTTP_ERRORS.get(response.status, "Kiểm tra trạng thái GroqCloud.")
-                raise ValueError(f"Groq API HTTP {response.status}. {hint}")
+                try:  # e.g. json_validate_failed (model output broke the schema) or rate_limit_exceeded
+                    code = json.loads(response.read(64 * 1024)).get("error", {}).get("code")
+                except (ValueError, AttributeError):
+                    code = None
+                code = f" code={code}" if isinstance(code, str) and re.fullmatch(r"[a-z_]{1,64}", code) else ""
+                raise ValueError(f"Groq API HTTP {response.status}{code}. {hint}")
             try:
                 body = json.loads(response.read(1024 * 1024))
             except (json.JSONDecodeError, UnicodeDecodeError):

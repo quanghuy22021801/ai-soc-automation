@@ -57,9 +57,13 @@ try {
     if ($nativePreferenceSupported) {
         $PSNativeCommandUseErrorActionPreference = $false
     }
+    # Tee-Object on Windows PowerShell 5.1 appends UTF-16, which garbled the UTF-8 log.
     & $python @arguments 2>&1 |
-        ForEach-Object { $_.ToString() } |
-        Tee-Object -FilePath $log -Append
+        ForEach-Object {
+            $line = $_.ToString()
+            Write-Host $line
+            [System.IO.File]::AppendAllText($log, $line + [Environment]::NewLine, [System.Text.UTF8Encoding]::new($false))
+        }
     $pythonExitCode = $LASTEXITCODE
 }
 finally {

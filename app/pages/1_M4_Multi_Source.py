@@ -9,7 +9,7 @@ import streamlit as st
 
 APP = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(APP))
-from m4_engine import DEFAULT_DB, DEFAULT_CONFIG, build_payload, load_profiles, open_db, ts, now
+from m4_engine import DEFAULT_DB, DEFAULT_CONFIG, build_payload, load_profiles, load_settings, open_db, ts, now
 
 st.set_page_config(page_title="SOC V3 | Multi-Source Evidence",layout="wide")
 st.title("SOC V3 · Multi-source Investigation")
@@ -39,7 +39,8 @@ st.caption(f"Case {chosen} · Fingerprint {case['evidence_hash']}")
 
 try:
     with open_db(db) as conn:
-        payload,mapping,_=build_payload(conn,chosen,load_profiles(DEFAULT_CONFIG))
+        payload,mapping,_=build_payload(conn,chosen,load_profiles(DEFAULT_CONFIG),load_settings())
+        actions=[dict(r) for r in conn.execute("SELECT id,action,target,status,rationale,suggested_steps,analyst,decided_at_utc FROM m4_response_actions WHERE case_id=? ORDER BY id",(chosen,))]
         assets=[dict(r) for r in conn.execute("SELECT kind,filename,sha256,imported_at_utc FROM m4_artifacts WHERE case_id=? ORDER BY id",(chosen,))]
         assessments=[dict(r) for r in conn.execute("SELECT * FROM m4_assessments WHERE case_id=? ORDER BY id DESC",(chosen,))]
 except (ValueError,sqlite3.Error) as e:
@@ -50,6 +51,22 @@ st.subheader("Correlated timeline")
 for e in payload["evidence"]:
     with st.expander(f"{e['ref']} · {e['timestamp_utc']} · {e['role']} · Wazuh {e['rule_id']}"):
         st.json({"source":mapping[e["ref"]],"event":e["observed_fields"],"wazuh_time":e["wazuh_timestamp_utc"]})
+        if e.get("untrusted_fields"):
+            st.caption("Attacker-controlled fields (shown as data, isolated from the AI instructions):")
+            st.json(e["untrusted_fields"])
+
+st.subheader("MITRE ATT&CK and enrichment")
+st.write(", ".join(f"{t['id']} {t['name']} (rules {', '.join(t['rules'])})" for t in payload.get("mitre_attack",[])) or "No technique mapped")
+if payload.get("data_handling",{}).get("instruction_like_refs"):
+    st.warning("Possible prompt injection in evidence: "+", ".join(payload["data_handling"]["instruction_like_refs"]))
+st.json(payload.get("enrichment",{}))
+
+st.subheader("Response suggestions (analyst approval required, never auto-run)")
+if actions:
+    st.dataframe(actions,use_container_width=True)
+    st.caption("Approve/reject: python app/m4_response.py decide --id N --decision approved --analyst NAME --note ...")
+else:
+    st.info("No response suggestion for this case.")
 
 st.subheader("Forensic artifacts")
 if assets:

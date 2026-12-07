@@ -1,3 +1,4 @@
+
 {
   "index_pattern": "wazuh-alerts-*",
   "time_field": "timestamp",
@@ -9,19 +10,52 @@
   "page_size": 250,
   "groups": {
     "CASE02_WINDOWS": {
-      "enabled": true,
+      "enabled": false,
       "rule_ids": ["100311", "100313"],
       "backfill_from": "2026-11-03T00:00:00+07:00"
     },
     "CASE03_NEXTJS": {
-      "enabled": true,
+      "enabled": false,
       "rule_ids": ["100410", "100411", "100412"],
       "backfill_from": "2026-11-07T00:00:00+07:00"
     },
-    "CASE04_FUTURE": {
-      "enabled": false,
-      "rule_ids": ["999999"],
-      "backfill_from": "2026-11-10T00:00:00+07:00"
+    "CASE04_LIVE": {
+      "enabled": true,
+      "rule_ids": ["100422"],
+      "backfill_from": "2026-11-15T00:00:00+07:00"
+     },
+    "CASE04_VALIDATION": {
+      "enabled": true,
+      "rule_ids": ["100420"],
+      "backfill_from": "2026-11-11T13:45:00+07:00"
+    },
+    "CASE04_NETWORK": {
+      "enabled": true,
+      "rule_ids": ["100423"],
+      "backfill_from": "2026-11-16T00:00:00+07:00"
+    },
+    "CASE04_TELEMETRY": {
+      "enabled": true,
+      "rule_ids": ["100424", "100425", "100426"],
+      "backfill_from": "2026-11-18T00:00:00+07:00"
+    },
+    "CASE06_APACHE_TRAVERSAL": {
+      "enabled": true,
+      "rule_ids": ["100601", "100602", "100603"],
+      "backfill_from": "2026-12-05T00:00:00+07:00"
+    },
+    "SURICATA_CONTEXT": {
+      "enabled": true,
+      "rule_ids": ["86601"],
+      "backfill_from": "2026-12-05T00:00:00+07:00"
+    },
+    "GENERIC_BEHAVIOR": {
+      "_note": "No rule-ID list: any alert with rule.level >= min_level OR one of rule_groups. New detections need no config change. Plain 'audit' is not a group here (thousands of level-3 auditd records a week); audit alerts at level >= 7 still match by level. docker (level-3 container events) is collected so an admin docker exec can be told apart from exploitation; it never opens a case (non_anchor_groups).",
+      "enabled": true,
+      "min_level": 7,
+      "rule_groups": ["ids", "web", "attack", "web_attack", "exploit_attempt", "authentication_failed", "authentication_failures", "docker"],
+      "exclude_rule_ids": [],
+      "backfill_from": "2026-12-05T00:00:00+07:00"
     }
   }
 }

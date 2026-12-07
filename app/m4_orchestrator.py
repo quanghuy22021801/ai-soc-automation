@@ -1,4 +1,4 @@
-"""Automated M1 poll -> M4 cross-source M2 extension -> M3 Groq assessment.
+"""Automated M1 poll -> M4 correlation (profiles + entities) -> Groq assessment -> response proposals -> on-call notify.
 
 Requires existing secure SSH port forward and valid .env credentials on Windows.
 """
@@ -56,10 +56,11 @@ def unlock():
     _LOCK_HANDLE=None
 
 
-def call(label,args):
+def call(label,args,timeout=180):
     print(f"[{now().isoformat()}] START {label}",flush=True)
     # argv list; no shell interpolation, no secrets printed.
-    result=subprocess.run([sys.executable,*args],cwd=ROOT,capture_output=True,text=True,errors="replace",timeout=180)
+    env={**os.environ,"PYTHONIOENCODING":"utf-8"}
+    result=subprocess.run([sys.executable,*args],cwd=ROOT,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=timeout,env=env)
     if result.stdout:print(result.stdout[-12000:].strip(),flush=True)
     if result.stderr:print(result.stderr[-5000:].strip(),file=sys.stderr,flush=True)
     if result.returncode:
@@ -77,8 +78,15 @@ def cycle(no_collect,no_ai):
     if not call("M4_CROSS_SOURCE_CORRELATION",["app/m4_engine.py","run"]):
         return False
     if not no_ai:
-        return call("M4_GROQ",["app/m4_ai.py","pending","--send"])
-    return True
+        # An AI failure degrades the cycle but must not stop proposals or paging:
+        # notification priority is deterministic and works without an AI verdict.
+        healthy=call("M4_GROQ",["app/m4_ai.py","pending","--send"]) and healthy
+        # L2 agent (read-only tools) for P1/P2 cases; its failure never blocks paging.
+        healthy=call("SOC_AGENT",["app/soc_agent.py","pending","--send"],timeout=420) and healthy
+    healthy=call("M4_RESPONSE_PROPOSE",["app/m4_response.py","propose"]) and healthy
+    notify=["app/m4_notify.py","pending","--send"]+(["--no-ai"] if no_ai else [])
+    healthy=call("M4_NOTIFY",notify) and healthy
+    return healthy
 
 
 def main():
