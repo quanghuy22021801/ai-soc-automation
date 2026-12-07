@@ -33,3 +33,4 @@ Not yet exercised live: the pfSense alias write (`--live`) and a successful-expl
 run; the P1 path is covered by offline tests only, by design.
 
 Lab deployment steps (Vietnamese, per machine): [lab-deployment-vi.md](../lab-deployment-vi.md).
+Experiment set for the report (TC1–TC7, expected results, evidence list): [experiments/README-vi.md](../experiments/README-vi.md).
