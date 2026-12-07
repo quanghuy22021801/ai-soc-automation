@@ -1,5 +1,9 @@
 # Verification
 
+## Phase 1 rerun — 7 December 2026
+
+Python 3.14.0. Command: `python -m unittest discover -s tests -v`. **106 tests run, 106 passed.** New suites: `test_phase1.py` (normalisation, behaviour outcome, generic collector, correlation and noise rules, reverse connection, offline end-to-end incl. the P1 path, L2 agent with a fake Groq, dry-run/live actions with fakes, feedback, plugins, Groq 429 deferral) and `test_m5_features.py` (enrichment, notification, response proposals, metrics). No network, no live DB.
+
 ## Current offline rerun — 30 November 2026
 
 Python 3.13.5, requests 2.32.5. Command: `python -m unittest discover -s tests -v`.

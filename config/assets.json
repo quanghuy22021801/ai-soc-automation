@@ -1,0 +1,62 @@
+{
+  "_note": "Asset inventory for enrichment. Criticality: low|medium|high|critical. patch_status: patched|vulnerable|unknown. Verify these values yourself; they are analyst-maintained context, not detection evidence. services: published port -> container name, so an approved isolation targets the right container (verify with docker ps).",
+  "assets": [
+    {
+      "name": "ubuntu-endpoint (Docker lab host)",
+      "ips": [
+        "10.10.30.20",
+        "10.10.10.20"
+      ],
+      "hostnames": [
+        "ubuntu-endpoint"
+      ],
+      "criticality": "high",
+      "patch_status": "vulnerable",
+      "owner": "SOC lab",
+      "notes": "Runs intentionally vulnerable lab containers (ActiveMQ 5.17.3 for CASE04, Apache httpd for CASE06). 10.10.10.20 is the pre-V4 address of the same host.",
+      "services": {
+        "8081": "socv4-case06-apache"
+      }
+    },
+    {
+      "name": "wazuh-server",
+      "ips": [
+        "10.10.10.10"
+      ],
+      "hostnames": [
+        "wazuh-server"
+      ],
+      "criticality": "critical",
+      "patch_status": "unknown",
+      "owner": "SOC lab",
+      "notes": "SIEM; never a block target."
+    },
+    {
+      "name": "pfsense-v4",
+      "ips": [
+        "192.168.210.254",
+        "10.10.10.254"
+      ],
+      "hostnames": [
+        "pfsense"
+      ],
+      "criticality": "critical",
+      "patch_status": "unknown",
+      "owner": "SOC lab",
+      "notes": "Firewall between V4 zones; REST API used for approved SOC_BLOCKLIST changes. Never a block target. 10.10.10.254 is its interface on the server zone (syslog source)."
+    },
+    {
+      "name": "win-assets-01 (Windows, zone WINDOWS_ASSETS)",
+      "ips": [
+        "10.10.50.30"
+      ],
+      "hostnames": [
+        "win-assets-01"
+      ],
+      "criticality": "medium",
+      "patch_status": "unknown",
+      "owner": "SOC lab",
+      "notes": "Windows endpoint, Wazuh agent re-registered 2026-12-07 with a manually imported key (port 1515 stays closed). Sysmon via eventchannel. Set criticality/patch_status yourself."
+    }
+  ]
+}

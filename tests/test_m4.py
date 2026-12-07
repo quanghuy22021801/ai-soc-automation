@@ -10,7 +10,7 @@ from unittest.mock import patch
 from types import SimpleNamespace
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"app"))
-from m4_engine import SCHEMA, correlate,build_payload,load_profiles,open_db,digest,ts,dt,attach_artifact
+from m4_engine import SCHEMA, correlate,build_payload,load_profiles,open_db,digest,ts,dt,attach_artifact,DEFAULT_ARTIFACT_ROOT
 from m4_ai import eligibility,effective_hash,assess
 
 CONF=Path(__file__).resolve().parents[1]/"config"/"m4_profiles.json"
@@ -102,10 +102,34 @@ class M4Tests(unittest.TestCase):
         initial=effective_hash(case,payload)
         p=Path(self.folder.name)/"edge.pcap0"
         p.write_bytes(b"\xd4\xc3\xb2\xa1"+b"\x00"*40)
+        # Imported test artifacts go to an explicit temporary target, never the live data/ tree.
+        target=Path(self.folder.name)/"m4_artifacts"
         with self.assertRaisesRegex(ValueError,"SHA-256 mismatch"):
-            attach_artifact(self.conn,case["case_id"],p,"pcap_edge","00"*32)
-        attach_artifact(self.conn,case["case_id"],p,"pcap_edge",hashlib.sha256(p.read_bytes()).hexdigest())
+            attach_artifact(self.conn,case["case_id"],p,"pcap_edge","00"*32,target_root=target)
+        attach_artifact(self.conn,case["case_id"],p,"pcap_edge",hashlib.sha256(p.read_bytes()).hexdigest(),target_root=target)
+        self.assertTrue((target/case["case_id"]).is_dir())
+        self.assertFalse((DEFAULT_ARTIFACT_ROOT/case["case_id"]).exists())
         payload2,_,_=build_payload(self.conn,case["case_id"],self.profiles)
         self.assertNotEqual(initial,effective_hash(case,payload2))
+
+    def test_payload_context_comes_from_own_profile(self):
+        self.seed();self.run_correlation()
+        case=self.conn.execute("SELECT * FROM m4_cases").fetchone()
+        payload,_,_=build_payload(self.conn,case["case_id"],self.profiles)
+        self.assertEqual(payload["context"]["limitations"],self.profiles[0]["assessment_context"]["limitations"])
+        other=json.loads(json.dumps(self.profiles))
+        other[0]["assessment_context"]={"pfSense_clock":"synchronized via NTP","limitations":["Synthetic new-case caveat"]}
+        payload2,_,_=build_payload(self.conn,case["case_id"],other)
+        self.assertEqual(payload2["context"]["limitations"],["Synthetic new-case caveat"])
+        self.assertEqual(payload2["context"]["pfSense_clock"],"synchronized via NTP")
+        self.assertNotIn("CVE-2023-46604",json.dumps(payload2))
+
+    def test_profile_without_assessment_context_is_rejected(self):
+        raw=json.loads(CONF.read_text(encoding="utf-8"))
+        raw["profiles"][0].pop("assessment_context")
+        bad=Path(self.folder.name)/"bad_profiles.json"
+        bad.write_text(json.dumps(raw),encoding="utf-8")
+        with self.assertRaisesRegex(ValueError,"assessment_context"):
+            load_profiles(bad)
 
 if __name__=="__main__":unittest.main()

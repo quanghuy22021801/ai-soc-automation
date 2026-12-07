@@ -1,0 +1,505 @@
+{
+ "_doc": "Offline Phase 1 fixtures modelled on the live CASE06 alerts of 2026-12-05 (Wazuh JSON shape). offset_s is seconds from the scenario base time. No real incident claims.",
+ "case06_failed_404": [
+  {
+   "offset_s": 0,
+   "alert": {
+    "rule": {
+     "id": "100601",
+     "level": 10,
+     "description": "SOCV4 CASE06 Apache path traversal",
+     "groups": [
+      "socv4_case06",
+      "case06_apache_traversal",
+      "network_detection",
+      "attack",
+      "web_attack"
+     ]
+    },
+    "data": {
+     "src_ip": "10.10.20.40",
+     "src_port": "60338",
+     "dest_ip": "10.10.30.20",
+     "dest_port": "8081",
+     "alert": {
+      "action": "allowed",
+      "category": "Web Application Attack",
+      "signature_id": "1042013",
+      "signature": "SOCV4 CASE06 Apache path traversal CVE-2021-41773/42013"
+     },
+     "http": {
+      "hostname": "10.10.30.20",
+      "http_method": "GET",
+      "http_user_agent": "curl/8.21.0",
+      "status": "404",
+      "url": "/cgi-bin/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/etc/passwd"
+     }
+    }
+   }
+  },
+  {
+   "offset_s": 0.001,
+   "alert": {
+    "rule": {
+     "id": "86601",
+     "level": 3,
+     "description": "Suricata: Alert - ET EXPLOIT Apache HTTP Server - Path Traversal Attempt (CVE-2021-42013) M2",
+     "groups": [
+      "ids",
+      "suricata"
+     ]
+    },
+    "data": {
+     "src_ip": "10.10.20.40",
+     "src_port": "60338",
+     "dest_ip": "10.10.30.20",
+     "dest_port": "8081",
+     "alert": {
+      "action": "allowed",
+      "category": "Attempted Administrator Privilege Gain",
+      "signature_id": "2034173",
+      "signature": "ET EXPLOIT Apache HTTP Server - Path Traversal Attempt (CVE-2021-42013) M2",
+      "metadata": {
+       "mitre_technique_id": [
+        "T1083"
+       ],
+       "cve": [
+        "CVE_2021_42013"
+       ]
+      }
+     },
+     "http": {
+      "http_method": "GET",
+      "status": "404",
+      "url": "/cgi-bin/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/etc/passwd",
+      "http_user_agent": "curl/8.21.0"
+     }
+    }
+   }
+  },
+  {
+   "offset_s": 0.012,
+   "alert": {
+    "rule": {
+     "id": "100602",
+     "level": 8,
+     "description": "CASE06 Apache access log: traversal request",
+     "groups": [
+      "socv4_case06",
+      "web"
+     ]
+    },
+    "data": {
+     "log": "10.10.20.40 - - [05/Dec/2026:12:58:40 +0000] \"GET /cgi-bin/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/etc/passwd HTTP/1.1\" 404 196\n",
+     "stream": "stdout"
+    }
+   }
+  }
+ ],
+ "docker_exec_before_attack": [
+  {
+   "offset_s": -440,
+   "alert": {
+    "rule": {
+     "id": "87907",
+     "level": 3,
+     "description": "Docker: exec_start in container socv4-case06-apache",
+     "groups": [
+      "docker"
+     ]
+    },
+    "data": {
+     "docker": {
+      "Action": "exec_start: id",
+      "Type": "container",
+      "Actor": {
+       "Attributes": {
+        "name": "socv4-case06-apache",
+        "image": "httpd:2.4.49"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "offset_s": -440,
+   "alert": {
+    "rule": {
+     "id": "100603",
+     "level": 12,
+     "description": "CASE06 process executed as daemon (uid 1) in Apache container",
+     "groups": [
+      "socv4_case06",
+      "audit"
+     ]
+    },
+    "data": {
+     "audit": {
+      "key": "socv4_case06_exec",
+      "uid": "1",
+      "euid": "1",
+      "exe": "/usr/bin/id",
+      "command": "id",
+      "cwd": "/usr/local/apache2",
+      "ppid": "81047",
+      "pid": "134102",
+      "success": "yes"
+     }
+    }
+   }
+  },
+  {
+   "offset_s": -435.7,
+   "alert": {
+    "rule": {
+     "id": "100603",
+     "level": 12,
+     "description": "CASE06 process executed as daemon (uid 1) in Apache container",
+     "groups": [
+      "socv4_case06",
+      "audit"
+     ]
+    },
+    "data": {
+     "audit": {
+      "key": "socv4_case06_exec",
+      "uid": "1",
+      "euid": "1",
+      "exe": "/usr/bin/id",
+      "command": "id",
+      "cwd": "/usr/local/apache2",
+      "ppid": "81047",
+      "pid": "134164",
+      "success": "yes"
+     }
+    }
+   }
+  },
+  {
+   "offset_s": 0,
+   "alert": {
+    "rule": {
+     "id": "100601",
+     "level": 10,
+     "description": "SOCV4 CASE06 Apache path traversal",
+     "groups": [
+      "socv4_case06",
+      "case06_apache_traversal",
+      "network_detection",
+      "attack",
+      "web_attack"
+     ]
+    },
+    "data": {
+     "src_ip": "10.10.20.40",
+     "src_port": "60338",
+     "dest_ip": "10.10.30.20",
+     "dest_port": "8081",
+     "alert": {
+      "action": "allowed",
+      "category": "Web Application Attack",
+      "signature_id": "1042013",
+      "signature": "SOCV4 CASE06 Apache path traversal CVE-2021-41773/42013"
+     },
+     "http": {
+      "hostname": "10.10.30.20",
+      "http_method": "GET",
+      "http_user_agent": "curl/8.21.0",
+      "status": "404",
+      "url": "/cgi-bin/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/etc/passwd"
+     }
+    }
+   }
+  },
+  {
+   "offset_s": 0.001,
+   "alert": {
+    "rule": {
+     "id": "86601",
+     "level": 3,
+     "description": "Suricata: Alert - ET EXPLOIT Apache HTTP Server - Path Traversal Attempt (CVE-2021-42013) M2",
+     "groups": [
+      "ids",
+      "suricata"
+     ]
+    },
+    "data": {
+     "src_ip": "10.10.20.40",
+     "src_port": "60338",
+     "dest_ip": "10.10.30.20",
+     "dest_port": "8081",
+     "alert": {
+      "action": "allowed",
+      "category": "Attempted Administrator Privilege Gain",
+      "signature_id": "2034173",
+      "signature": "ET EXPLOIT Apache HTTP Server - Path Traversal Attempt (CVE-2021-42013) M2",
+      "metadata": {
+       "mitre_technique_id": [
+        "T1083"
+       ],
+       "cve": [
+        "CVE_2021_42013"
+       ]
+      }
+     },
+     "http": {
+      "http_method": "GET",
+      "status": "404",
+      "url": "/cgi-bin/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/etc/passwd",
+      "http_user_agent": "curl/8.21.0"
+     }
+    }
+   }
+  },
+  {
+   "offset_s": 0.012,
+   "alert": {
+    "rule": {
+     "id": "100602",
+     "level": 8,
+     "description": "CASE06 Apache access log: traversal request",
+     "groups": [
+      "socv4_case06",
+      "web"
+     ]
+    },
+    "data": {
+     "log": "10.10.20.40 - - [05/Dec/2026:12:58:40 +0000] \"GET /cgi-bin/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/etc/passwd HTTP/1.1\" 404 196\n",
+     "stream": "stdout"
+    }
+   }
+  }
+ ],
+ "docker_exec_after_attack": [
+  {
+   "offset_s": 0,
+   "alert": {
+    "rule": {
+     "id": "100601",
+     "level": 10,
+     "description": "SOCV4 CASE06 Apache path traversal",
+     "groups": [
+      "socv4_case06",
+      "case06_apache_traversal",
+      "network_detection",
+      "attack",
+      "web_attack"
+     ]
+    },
+    "data": {
+     "src_ip": "10.10.20.40",
+     "src_port": "60338",
+     "dest_ip": "10.10.30.20",
+     "dest_port": "8081",
+     "alert": {
+      "action": "allowed",
+      "category": "Web Application Attack",
+      "signature_id": "1042013",
+      "signature": "SOCV4 CASE06 Apache path traversal CVE-2021-41773/42013"
+     },
+     "http": {
+      "hostname": "10.10.30.20",
+      "http_method": "GET",
+      "http_user_agent": "curl/8.21.0",
+      "status": "404",
+      "url": "/cgi-bin/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/etc/passwd"
+     }
+    }
+   }
+  },
+  {
+   "offset_s": 0.001,
+   "alert": {
+    "rule": {
+     "id": "86601",
+     "level": 3,
+     "description": "Suricata: Alert - ET EXPLOIT Apache HTTP Server - Path Traversal Attempt (CVE-2021-42013) M2",
+     "groups": [
+      "ids",
+      "suricata"
+     ]
+    },
+    "data": {
+     "src_ip": "10.10.20.40",
+     "src_port": "60338",
+     "dest_ip": "10.10.30.20",
+     "dest_port": "8081",
+     "alert": {
+      "action": "allowed",
+      "category": "Attempted Administrator Privilege Gain",
+      "signature_id": "2034173",
+      "signature": "ET EXPLOIT Apache HTTP Server - Path Traversal Attempt (CVE-2021-42013) M2",
+      "metadata": {
+       "mitre_technique_id": [
+        "T1083"
+       ],
+       "cve": [
+        "CVE_2021_42013"
+       ]
+      }
+     },
+     "http": {
+      "http_method": "GET",
+      "status": "404",
+      "url": "/cgi-bin/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/etc/passwd",
+      "http_user_agent": "curl/8.21.0"
+     }
+    }
+   }
+  },
+  {
+   "offset_s": 0.012,
+   "alert": {
+    "rule": {
+     "id": "100602",
+     "level": 8,
+     "description": "CASE06 Apache access log: traversal request",
+     "groups": [
+      "socv4_case06",
+      "web"
+     ]
+    },
+    "data": {
+     "log": "10.10.20.40 - - [05/Dec/2026:12:58:40 +0000] \"GET /cgi-bin/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/etc/passwd HTTP/1.1\" 404 196\n",
+     "stream": "stdout"
+    }
+   }
+  },
+  {
+   "offset_s": 20,
+   "alert": {
+    "rule": {
+     "id": "87907",
+     "level": 3,
+     "description": "Docker: exec_start in container socv4-case06-apache",
+     "groups": [
+      "docker"
+     ]
+    },
+    "data": {
+     "docker": {
+      "Action": "exec_start: id",
+      "Type": "container",
+      "Actor": {
+       "Attributes": {
+        "name": "socv4-case06-apache",
+        "image": "httpd:2.4.49"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "offset_s": 21,
+   "alert": {
+    "rule": {
+     "id": "100603",
+     "level": 12,
+     "description": "CASE06 process executed as daemon (uid 1) in Apache container",
+     "groups": [
+      "socv4_case06",
+      "audit"
+     ]
+    },
+    "data": {
+     "audit": {
+      "key": "socv4_case06_exec",
+      "uid": "1",
+      "euid": "1",
+      "exe": "/usr/bin/id",
+      "command": "id",
+      "cwd": "/usr/local/apache2",
+      "ppid": "81047",
+      "pid": "134102",
+      "success": "yes"
+     }
+    }
+   }
+  }
+ ],
+ "rce_success": [
+  {
+   "offset_s": 0,
+   "alert": {
+    "rule": {
+     "id": "100601",
+     "level": 10,
+     "description": "SOCV4 CASE06 Apache path traversal",
+     "groups": [
+      "socv4_case06",
+      "case06_apache_traversal",
+      "network_detection",
+      "attack",
+      "web_attack"
+     ]
+    },
+    "data": {
+     "src_ip": "10.10.20.40",
+     "src_port": "60338",
+     "dest_ip": "10.10.30.20",
+     "dest_port": "8081",
+     "alert": {
+      "action": "allowed",
+      "category": "Web Application Attack",
+      "signature_id": "1042013",
+      "signature": "SOCV4 CASE06 Apache path traversal CVE-2021-41773/42013"
+     },
+     "http": {
+      "hostname": "10.10.30.20",
+      "http_method": "GET",
+      "http_user_agent": "curl/8.21.0",
+      "status": "200",
+      "url": "/cgi-bin/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/etc/passwd"
+     }
+    }
+   }
+  },
+  {
+   "offset_s": 0.012,
+   "alert": {
+    "rule": {
+     "id": "100602",
+     "level": 8,
+     "description": "CASE06 Apache access log: traversal request",
+     "groups": [
+      "socv4_case06",
+      "web"
+     ]
+    },
+    "data": {
+     "log": "10.10.20.40 - - [05/Dec/2026:12:58:40 +0000] \"GET /cgi-bin/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/etc/passwd HTTP/1.1\" 200 196\n",
+     "stream": "stdout"
+    }
+   }
+  },
+  {
+   "offset_s": 1.5,
+   "alert": {
+    "rule": {
+     "id": "100603",
+     "level": 12,
+     "description": "CASE06 process executed as daemon (uid 1) in Apache container",
+     "groups": [
+      "socv4_case06",
+      "audit"
+     ]
+    },
+    "data": {
+     "audit": {
+      "key": "socv4_case06_exec",
+      "uid": "1",
+      "euid": "1",
+      "exe": "/bin/sh",
+      "command": "sh -c id",
+      "cwd": "/usr/local/apache2",
+      "ppid": "81047",
+      "pid": "134999",
+      "success": "yes"
+     }
+    }
+   }
+  }
+ ]
+}
