@@ -51,9 +51,9 @@ Mở rule Pass tạm trên pfSense cho SEC_TEST → 10.10.30.20:8083 (ghi lại 
 ```bash
 sudo grep -ril "36401\|GeoServer" /var/lib/suricata/rules/ /etc/suricata/rules/ 2>/dev/null
 ```
-Nếu ET Open chưa có, thêm vào `/etc/suricata/rules/local.rules` (sao lưu trước) rồi restart Suricata:
+Nếu ET Open chưa có, thêm vào `/etc/suricata/rules/local.rules` (sao lưu trước) rồi restart Suricata. PoC đi qua chuỗi URL (GET) nên khớp trên `http.uri`:
 ```
-alert http any any -> $HOME_NET any (msg:"LOCAL GeoServer OGC RCE attempt CVE-2024-36401"; flow:to_server,established; http.uri; content:"/geoserver/ows"; nocase; http.request_body; content:"exec"; nocase; classtype:web-application-attack; sid:1099007; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LOCAL GeoServer OGC RCE attempt CVE-2024-36401"; flow:to_server,established; http.uri; content:"/geoserver/ows"; nocase; content:"exec("; nocase; classtype:web-application-attack; sid:1099007; rev:2;)
 ```
 `config/assets.json` đã map `"8083": "socv4-case07-geoserver"` để cô lập trỏ đúng container (bạn đã sửa trực tiếp trên máy). auditd giữ nguyên cấu hình web-service (mục 4.2 tài liệu triển khai). GeoServer vulhub chạy bằng `root` nên dấu hiệu thành công chính là **kết nối ra ngoài**, tiến trình chỉ là bổ trợ.
 
