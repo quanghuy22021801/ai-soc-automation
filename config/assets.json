@@ -13,9 +13,11 @@
       "criticality": "high",
       "patch_status": "vulnerable",
       "owner": "SOC lab",
-      "notes": "Runs intentionally vulnerable lab containers (ActiveMQ 5.17.3 for CASE04, Apache httpd for CASE06). 10.10.10.20 is the pre-V4 address of the same host.",
+      "notes": "Runs intentionally vulnerable lab containers (ActiveMQ 5.17.3 for CASE04, Apache httpd for CASE06, GeoServer 2.23.2 for CASE07 / CVE-2024-36401). 10.10.10.20 is the pre-V4 address of the same host.",
       "services": {
-        "8081": "socv4-case06-apache"
+        "8081": "socv4-case06-apache",
+        "61626": "socv3-case04-activemq",
+        "8083": "socv4-case07-geoserver"
       }
     },
     {

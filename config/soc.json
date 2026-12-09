@@ -170,6 +170,33 @@
           "name": "Command and Scripting Interpreter: Unix Shell"
         }
       ]
+    },
+    "100710": {
+      "role": "network",
+      "mitre": [
+        {
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ]
+    },
+    "100711": {
+      "role": "http",
+      "mitre": [
+        {
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ]
+    },
+    "100712": {
+      "role": "endpoint",
+      "mitre": [
+        {
+          "id": "T1059.004",
+          "name": "Command and Scripting Interpreter: Unix Shell"
+        }
+      ]
     }
   },
   "normalize": {
