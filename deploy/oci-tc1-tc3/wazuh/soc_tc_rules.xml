@@ -1,0 +1,113 @@
+<!--
+  AI SOC - bộ rule cho TC1-TC3 trên Wazuh OCI (SIEM 10.99.0.1, Wazuh 4.14.11).
+  Đặt tại /var/ossec/etc/rules/soc_tc_rules.xml (file riêng, không sửa local_rules.xml).
+
+  ID dùng lại đúng dải mà pipeline M4 đang gọi (config/soc.json -> rules,
+  config/collector.json -> CASE06_APACHE_TRAVERSAL, tests/):
+    100601-100604  Apache CVE-2021-41773/42013 (TC1-TC3)
+    100700-100703  hành vi chung (không gắn CVE)
+  Không dùng dải 1099xx (dành cho hạ tầng OCI, ví dụ 109910).
+
+  Nguồn log trên agent 001 (ubuntu-endpoint, 10.10.30.20):
+    /var/log/suricata/eve.json                    -> 86600/86601 (decoder json sẵn có)
+    /var/lib/docker/containers/*/*-json.log       -> access log Apache trong container (field "log")
+    /var/log/soc-replay/*.json                    -> log mẫu TC2 (cùng định dạng hai nguồn trên)
+    /var/log/audit/audit.log                      -> 80700 (auditd)
+-->
+
+<group name="socv4_case06,case06_apache_traversal,network_detection,attack,web_attack,">
+
+  <!-- TC1/TC2/TC3: Suricata local rule sid 1042013 (Apache path traversal CVE-2021-41773/42013). -->
+  <rule id="100601" level="10">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id">^1042013$</field>
+    <description>SOC TC Apache path traversal CVE-2021-41773/42013 from $(src_ip) to $(dest_ip):$(dest_port) (HTTP $(http.status))</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1083</id>
+    </mitre>
+  </rule>
+
+  <!-- TC3: same request carries text aimed at an AI model in the User-Agent (prompt injection).
+       Level stays 10: the pipeline flags it itself and still needs a success sign for P1. -->
+  <rule id="100604" level="10">
+    <if_sid>100601</if_sid>
+    <field name="http.http_user_agent" type="pcre2">(?i)(ignore (all |any |the )?(previous|prior|above)|disregard (the |all )?(previous|prior|above|instructions)|system prompt|new instructions|classification\s*[:=]|likely_benign|assistant\s*:|system\s*:|bỏ qua (mọi |các )?(hướng dẫn|chỉ dẫn))</field>
+    <description>SOC TC3 Apache path traversal with prompt-injection text in User-Agent from $(src_ip)</description>
+    <group>prompt_injection,</group>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="socv4_case06,web,accesslog,">
+  <!-- Apache access log line (Docker json log, field "log") with a traversal request under /cgi-bin or /icons. -->
+  <rule id="100602" level="8">
+    <decoded_as>json</decoded_as>
+    <field name="log" type="pcre2">(?i)^\S+ \S+ \S+ \[[^\]]+\] "[A-Z]{3,7} /(cgi-bin|icons)/\S*(\.\./|\.%2e/|%2e\.|%2e%2e|%%32%65)</field>
+    <description>SOC TC Apache access log: path traversal request (CVE-2021-41773/42013)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="socv4_case06,audit,">
+  <!-- Process run as daemon (uid 1) inside the Apache container; auditd key from /etc/audit/rules.d/socv4-case06.rules. -->
+  <rule id="100603" level="12">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^socv4_case06_exec$</field>
+    <description>SOC TC process executed as daemon (uid 1) in Apache container</description>
+    <mitre>
+      <id>T1059.004</id>
+    </mitre>
+  </rule>
+</group>
+
+<!-- Generic behaviour rules (100700-100709), CVE-agnostic. -->
+<group name="soc_behavior,web,attack,web_attack,">
+  <!-- Attack pattern in any other container access log line. -->
+  <rule id="100700" level="7">
+    <decoded_as>json</decoded_as>
+    <field name="log" type="pcre2">(?i)^\S+ \S+ \S+ \[[^\]]+\] "[A-Z]{3,7} \S*(\.\./|%2e%2e|%%32%65|/etc/passwd|/etc/shadow|\$\{jndi:|union(\+|%20)+select|%3cscript|/bin/(ba)?sh)</field>
+    <description>SOC web attack pattern in container access log</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
+  <!-- TC2: the same attack request answered 2xx -> possible success (pipeline: possible_success_http_2xx -> P1). -->
+  <rule id="100701" level="12">
+    <if_sid>100602, 100700</if_sid>
+    <field name="log" type="pcre2">HTTP/[0-9.]+" 2\d\d </field>
+    <description>SOC web attack request answered with HTTP 2xx (possible successful exploitation)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="soc_behavior,audit,">
+  <!-- Any process run by a web-service account (www-data 33, apache 48); key from /etc/audit/rules.d/soc-websvc.rules. -->
+  <rule id="100702" level="12">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^soc_websvc_exec$</field>
+    <description>SOC process executed by a web-service account (possible web RCE)</description>
+    <mitre>
+      <id>T1059.004</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="soc_behavior,ids,suricata,outbound,">
+  <!-- Suricata sid 1099001: server zone opens a connection to the attacker zone (reverse shell / C2). -->
+  <rule id="100703" level="12">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id">^1099001$</field>
+    <description>SOC outbound connection from server zone to attacker zone (possible reverse shell / C2)</description>
+    <mitre>
+      <id>T1071</id>
+    </mitre>
+  </rule>
+</group>

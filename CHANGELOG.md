@@ -1,5 +1,12 @@
 # Changelog
 
+## TC1–TC3 on the OCI Wazuh — 11 December 2026
+
+- Deployment bundle `deploy/oci-tc1-tc3/` for the new SIEM 10.99.0.1: Wazuh rule file (100601–100604, 100700–100703; IDs the pipeline already uses, none in the reserved 1099xx range), wazuh-logtest samples, VM/agent/Kali scripts and a Vietnamese run-and-evidence guide (H01–H32).
+- TC2 uses labelled sample logs (`soc_replay: TC2`) instead of a real exploit; its block/isolate actions run for real after approval.
+- New rule 100604 (prompt-injection text in the User-Agent) and roles/MITRE for 100700–100703 in `config/soc.json`; `soc.json`/`assets.json` synced with the lab PC (never_block 10.99.0.1, 10.99.0.2, 146.235.20.37).
+- `tests/test_oci_tc1_tc3.py`: alerts built from the bundle's rules and samples; TC1 = P2 block only, TC2 = P1 block + isolate, TC3 = P2 with the injection flag. 116 offline tests.
+
 ## Phase 1 SOC core — 7 December 2026
 
 - Generic collection (`GENERIC_BEHAVIOR`), normalised schema and one main config (`config/soc.json`).

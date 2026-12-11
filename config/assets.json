@@ -13,15 +13,18 @@
       "criticality": "high",
       "patch_status": "vulnerable",
       "owner": "SOC lab",
-      "notes": "Runs intentionally vulnerable lab containers (ActiveMQ 5.17.3 for CASE04, Apache httpd for CASE06). 10.10.10.20 is the pre-V4 address of the same host.",
+      "notes": "Runs intentionally vulnerable lab containers (ActiveMQ 5.17.3 for CASE04, Apache httpd for CASE06). 10.10.10.20 is the pre-V4 address of the same host. CASE07: GeoServer 2.23.2 (vulhub) for CVE-2024-36401 on host port 8083.",
       "services": {
-        "8081": "socv4-case06-apache"
+        "8081": "socv4-case06-apache",
+        "61626": "socv3-case04-activemq",
+        "8083": "socv4-case07-geoserver"
       }
     },
     {
       "name": "wazuh-server",
       "ips": [
-        "10.10.10.10"
+        "10.10.10.10",
+        "10.99.0.1"
       ],
       "hostnames": [
         "wazuh-server"
@@ -35,7 +38,8 @@
       "name": "pfsense-v4",
       "ips": [
         "192.168.210.254",
-        "10.10.10.254"
+        "10.10.10.254",
+        "10.99.0.2"
       ],
       "hostnames": [
         "pfsense"
