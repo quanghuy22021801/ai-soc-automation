@@ -49,7 +49,7 @@ Trong báo cáo, ghi rõ: *"TC2 kiểm chứng đường xử lý P1 bằng log 
 |---|---|---|---|
 | `vm/tc-10-check-sources.sh` | VM `wazuh-server` | tab Terminal | Chỉ đọc: localfile của agent 001 (Wazuh API) và alert 60 phút theo nguồn |
 | `vm/tc-11-install-rules.sh` | VM | tab Terminal | Cài rule, `wazuh-analysisd -t`, restart manager (có sao lưu, lỗi thì tự trả bản cũ) |
-| `vm/tc-12-logtest.sh` | VM | tab Terminal | Đưa 9 dòng mẫu qua `wazuh-logtest`, in PASS/FAIL |
+| `vm/tc-12-logtest.sh` | VM | tab Terminal | Đưa 12 dòng mẫu qua `wazuh-logtest`, in PASS/FAIL |
 | `vm/tc-13-agent-conf.sh` | VM | tab Terminal | Thêm localfile `/var/log/soc-replay/*.json` (và nguồn còn thiếu) qua `shared/default/agent.conf` |
 | `vm/tc-14-alerts.sh` | VM | tab Terminal | Chỉ đọc: alert 86601/1006xx/1007xx/8770x trong N phút |
 | `agent/tc-20-check-agent.sh` | Ubuntu 10.10.30.20 | **bạn tự chạy** | Chỉ đọc: agent, Suricata, container, auditd, disk, user cô lập |
@@ -85,10 +85,10 @@ bash ~/soc-oci/tc1-tc3/vm/tc-12-logtest.sh      2>&1 | tee ~/soc-oci/tc-12.log
 ```
 ✅ Đúng khi:
 - `tc-11`: không trùng ID, `wazuh-analysisd -t` không lỗi, dòng cuối `active`.
-- `tc-12`: `9 PASS, 0 FAIL`. Dòng 100604 phải ra level 10, dòng 100701 ra level 12.
+- `tc-12`: `12 PASS, 0 FAIL`. Dòng 100604 phải ra level 10, dòng 100701 ra level 12.
 - Nếu dòng 100602 ra `100700`: vẫn dùng được (pipeline coi cả hai là http), nhưng gửi output cho Claude để chỉnh thứ tự.
 
-📸 **H01**: output `tc-12` (9 PASS). 📸 **H02**: Dashboard → Server management → Rules, lọc `soc_tc_rules.xml`, thấy 9 rule.
+📸 **H01**: output `tc-12` (12 PASS). 📸 **H02**: Dashboard → Server management → Rules, lọc `soc_tc_rules.xml`, thấy 9 rule.
 
 ### 2.3. VM: cho agent đọc log mẫu TC2 và các nguồn còn thiếu
 

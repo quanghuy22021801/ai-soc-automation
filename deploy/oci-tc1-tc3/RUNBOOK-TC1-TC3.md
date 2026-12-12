@@ -1,7 +1,7 @@
 # Runbook chạy TC1–TC3 trên Wazuh OCI, có chụp bằng chứng
 
 > SIEM `10.99.0.1` (Wazuh 4.14.11 trên Oracle Cloud) · Agent Ubuntu `10.10.30.20` · Kali `10.10.20.40` · Windows `SOC-AI-BTL` · pfSense `192.168.210.254`
-> Phía Wazuh đã sẵn sàng (Claude làm ngày 11/12): rule `soc_tc_rules.xml` (100601–100604, 100700–100703, 100705), logtest 9/9 PASS, agent 001 đọc `eve.json`, log container Apache, `audit.log`, `/var/log/soc-replay/*.json`.
+> Phía Wazuh đã sẵn sàng (Claude làm ngày 11/12): rule `soc_tc_rules.xml` (100601–100604, 100700–100703, 100705), logtest 12/12 PASS, agent 001 đọc `eve.json`, log container Apache, `audit.log`, `/var/log/soc-replay/*.json`.
 
 ## Nguồn log dùng trong TC1–TC3 (đối chiếu với code)
 
@@ -10,7 +10,7 @@
 | network | Suricata `eve.json` (sid 1042013 + ET Open) | 86601, 100601, 100604 | ✅ có alert thật (TC3 thử 11/12) |
 | http | Access log container Apache (`a0e2f287…-json.log`) | 100602, 100701 | ✅ có alert thật |
 | http + network (TC2) | `/var/log/soc-replay/*.json` (log mô phỏng) | 100601, 100701 | ✅ agent đã đọc (Wazuh API) |
-| endpoint | auditd key `socv4_case06_exec`, `soc_websvc_exec` | 100603, 100702 | ⚠️ **chưa có rule auditd trên Ubuntu**: làm bước 0.4b |
+| endpoint | auditd key `socv4_case06_exec`, `soc_websvc_exec` | 100603, 100702 | ✅ đã nạp 3 luật (12/12, file `socv4-case06.rules`, `soc-websvc.rules`) |
 | asset | Docker events (Wazuh-Docker) | 87900-series | ✅ có |
 | network (bằng chứng chặn) | pfSense filterlog → rsyslog 5514 | 100705 (mới), 87702 | ✅ log về; 87701 gốc là `no_log` nên thêm 100705 |
 | network (reverse shell) | Suricata sid 1099001 | 100703 | tuỳ chọn, kiểm ở 0.4c |
@@ -49,7 +49,7 @@ curl -s -o /dev/null -w 'local %{http_code}\n' http://127.0.0.1:8081/
 date; hostname
 bash ~/soc-oci/tc1-tc3/vm/tc-12-logtest.sh
 ```
-✅ `== Kết quả: 9 PASS, 0 FAIL`. 📸 **H01**
+✅ `== Kết quả: 12 PASS, 0 FAIL`. 📸 **H01**
 
 ### 0.3. Dashboard `https://10.99.0.1`
 Server management → Rules → tìm `soc_tc_rules.xml` → thấy 9 rule. 📸 **H02**
@@ -68,15 +68,17 @@ df -h / | tail -n1
 **0.4b. Nếu `auditctl` không in đủ 3 dòng: bật telemetry tiến trình cho user web (bắt buộc).** Không có nó, pipeline không biết web server có chạy lệnh lạ hay không, và kết luận "không có tiến trình" sẽ thiếu căn cứ. Apache trong container chạy bằng `daemon` (uid 1); www-data là 33, apache là 48.
 ```bash
 sudo ls /etc/audit/rules.d/
+# Nếu đã có socv4-case06.rules và soc-websvc.rules thì KHÔNG tạo file mới (trùng luật làm augenrules dừng giữa chừng), chỉ chạy 2 lệnh cuối.
 printf '%s\n' '-a always,exit -F arch=b64 -S execve -F uid=1 -k socv4_case06_exec' \
               '-a always,exit -F arch=b64 -S execve -F uid=33 -k soc_websvc_exec' \
               '-a always,exit -F arch=b64 -S execve -F uid=48 -k soc_websvc_exec' | sudo tee /etc/audit/rules.d/soc-tc.rules
 sudo augenrules --load
 sudo auditctl -l | grep -E 'socv4_case06|soc_websvc'
 ```
-✅ In ra 3 dòng. Nếu `sudo auditctl -s` báo `enabled 2` (rule bị khoá) thì phải reboot Ubuntu, rồi chạy lại 0.1.
+✅ In ra 3 dòng, không có dòng `There was an error`. Nếu `sudo auditctl -s` báo `enabled 2` (rule bị khoá) thì phải reboot Ubuntu, rồi chạy lại 0.1.
 ⚠️ Sau bước này **không dùng `docker exec -u daemon`** vào container Apache: lệnh đó sinh alert 100603. Pipeline nhận ra là admin, nhưng vẫn tạo case.
 Gỡ: `sudo rm /etc/audit/rules.d/soc-tc.rules && sudo augenrules --load`.
+ℹ️ Nạp lại luật auditd sinh log `CONFIG_CHANGE` có cùng key. Rule 100603/100702 chỉ nhận `SYSCALL` (lệnh chạy thật) nên bỏ qua log này (logtest dòng 12).
 
 **0.4c. Rule Suricata outbound (khuyến nghị):** `sudo grep -rn 'sid:1099001' /etc/suricata/`. Nếu chưa có, xem `docs/lab-deployment-vi.md` mục 4.3 C2. Rule này bắt reverse shell (100703), không bắt buộc cho TC1–TC3.
 
@@ -299,7 +301,7 @@ Mở `config\soc.json`, sửa `"execute_live": false` thành `"execute_live": tr
 
 | Ảnh | Case | Nội dung |
 |---|---|---|
-| H01 | Chuẩn bị | Logtest 9/9 PASS |
+| H01 | Chuẩn bị | Logtest 12/12 PASS |
 | H02 | Chuẩn bị | 9 rule `soc_tc_rules.xml` trên Dashboard |
 | H03 | Chuẩn bị | Agent Ubuntu nối 10.99.0.1, Suricata/auditd, sid 1042013, rule auditd user web |
 | H04 | Chuẩn bị | Kali không tới SIEM, tới được web |

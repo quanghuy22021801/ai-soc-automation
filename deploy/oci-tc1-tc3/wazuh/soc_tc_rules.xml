@@ -55,9 +55,11 @@
 </group>
 
 <group name="socv4_case06,audit,">
-  <!-- Process run as daemon (uid 1) inside the Apache container; auditd key from /etc/audit/rules.d/socv4-case06.rules. -->
+  <!-- Process run as daemon (uid 1) inside the Apache container; auditd key from /etc/audit/rules.d/socv4-case06.rules.
+       audit.type SYSCALL only: reloading the audit rules (CONFIG_CHANGE) carries the same key and is not an exec. -->
   <rule id="100603" level="12">
     <if_sid>80700</if_sid>
+    <field name="audit.type">^SYSCALL$</field>
     <field name="audit.key">^socv4_case06_exec$</field>
     <description>SOC TC process executed as daemon (uid 1) in Apache container</description>
     <mitre>
@@ -93,6 +95,7 @@
   <!-- Any process run by a web-service account (www-data 33, apache 48); key from /etc/audit/rules.d/soc-websvc.rules. -->
   <rule id="100702" level="12">
     <if_sid>80700</if_sid>
+    <field name="audit.type">^SYSCALL$</field>
     <field name="audit.key">^soc_websvc_exec$</field>
     <description>SOC process executed by a web-service account (possible web RCE)</description>
     <mitre>

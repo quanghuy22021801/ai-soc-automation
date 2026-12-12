@@ -20,7 +20,7 @@ from test_phase1 import AGENT, BASE, PROFILES, SETTINGS, DBCase, iso  # noqa: E4
 
 BUNDLE = ROOT / "deploy" / "oci-tc1-tc3"
 RULES_XML = BUNDLE / "wazuh" / "soc_tc_rules.xml"
-SAMPLES = [line.rstrip("\n").split("\t") for line in (BUNDLE / "samples" / "logtest-cases.tsv").read_text(encoding="utf-8").splitlines()
+SAMPLES = [line.rstrip("\n").split("\t") for line in (BUNDLE / "samples" / "logtest-cases.tsv").read_text(encoding="utf-8").split("\n")
            if line and not line.startswith("#")]
 
 
@@ -87,10 +87,20 @@ class RuleFileTests(unittest.TestCase):
         self.assertFalse(pcre("100604", "http.http_user_agent").search(sample("100601")["http"]["http_user_agent"]))
 
     def test_logtest_samples_are_valid_json_with_expected_ids(self):
-        self.assertEqual([s[0] for s in SAMPLES], ["100601", "100604", "100602", "100701", "86601", "100703", "none", "100705", "87701"])
+        self.assertEqual([s[0] for s in SAMPLES], ["100601", "100604", "100602", "100701", "86601", "100703", "none", "100705", "87701", "100603", "100702", "none"])
         for s in SAMPLES:
-            if "filterlog" not in s[2]:
+            if "filterlog" not in s[2] and not s[2].startswith("type="):
                 json.loads(s[2])
+
+    def test_audit_exec_rules_ignore_rule_reload(self):
+        # Reloading the audit rules logs CONFIG_CHANGE with the same key; only SYSCALL (execve) is a process run.
+        rules = (BUNDLE / "wazuh" / "soc_tc_rules.xml").read_text(encoding="utf-8")
+        for rid in ("100603", "100702"):
+            block = rules.split(f'<rule id="{rid}"', 1)[1].split("</rule>", 1)[0]
+            self.assertIn('<field name="audit.type">^SYSCALL$</field>', block)
+        audit = [s for s in SAMPLES if len(s) > 2 and s[2].startswith("type=")]
+        self.assertEqual([(s[0], s[2].split(" ", 1)[0]) for s in audit],
+                         [("100603", "type=SYSCALL"), ("100702", "type=SYSCALL"), ("none", "type=CONFIG_CHANGE")])
 
     def test_scripts_use_lf_and_new_siem(self):
         for path in BUNDLE.rglob("*.sh"):
