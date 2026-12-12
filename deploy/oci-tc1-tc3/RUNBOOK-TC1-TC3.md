@@ -98,7 +98,7 @@ $env:SOCV3_SSH_TARGET
 .\.venv\Scripts\python.exe app\collector.py doctor
 .\.venv\Scripts\python.exe -m unittest tests.test_oci_tc1_tc3 -v
 ```
-✅ In `soctunnel@10.99.0.1`; `doctor` không có `COLLECTOR_FAILED`; `Ran 10 tests ... OK`. 📸 **H05**
+✅ In `soctunnel@10.99.0.1`; `doctor` không có `COLLECTOR_FAILED`; `Ran 12 tests ... OK`. 📸 **H05**
 
 ---
 
