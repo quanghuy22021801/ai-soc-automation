@@ -12,6 +12,8 @@ Bộ này dựng lại 3 case Apache đầu tiên trên Wazuh mới ở Oracle C
 
 ---
 
+> Bản chạy từng bước, có kiểm tra nguồn log và mốc thời gian: [RUNBOOK-TC1-TC3.md](RUNBOOK-TC1-TC3.md).
+
 ## 1. Thiết kế
 
 ### 1.1. Rule ID: giữ đúng ID pipeline đang gọi
@@ -28,6 +30,7 @@ Wazuh mới chưa có rule nào, nên bộ rule dùng lại đúng các ID mà c
 | 100701 | 12 | Con của 100602/100700 | **TC2:** request tấn công được trả 2xx | `soc.json` rules (http) |
 | 100702 | 12 | auditd key `soc_websvc_exec` | Tài khoản web chạy lệnh | `soc.json` rules (endpoint) |
 | 100703 | 12 | Suricata sid `1099001` | Server zone kết nối ra attacker zone | test `ReverseConnectionTests` |
+| **100705** | 8 | Con của pfSense 87701 (vốn `no_log`) | **TC2:** pfSense chặn attacker zone → server zone, bằng chứng `block_ip` có hiệu lực | mới thêm vào `soc.json` rules |
 
 - File rule: [`wazuh/soc_tc_rules.xml`](wazuh/soc_tc_rules.xml). File riêng, không đụng `local_rules.xml`.
 - Không dùng dải 1099xx (dành cho hạ tầng OCI, ví dụ 109910). Script cài rule tự dừng nếu thấy ID trùng.
@@ -46,7 +49,7 @@ Trong báo cáo, ghi rõ: *"TC2 kiểm chứng đường xử lý P1 bằng log 
 |---|---|---|---|
 | `vm/tc-10-check-sources.sh` | VM `wazuh-server` | tab Terminal | Chỉ đọc: localfile của agent 001 (Wazuh API) và alert 60 phút theo nguồn |
 | `vm/tc-11-install-rules.sh` | VM | tab Terminal | Cài rule, `wazuh-analysisd -t`, restart manager (có sao lưu, lỗi thì tự trả bản cũ) |
-| `vm/tc-12-logtest.sh` | VM | tab Terminal | Đưa 7 dòng mẫu qua `wazuh-logtest`, in PASS/FAIL |
+| `vm/tc-12-logtest.sh` | VM | tab Terminal | Đưa 9 dòng mẫu qua `wazuh-logtest`, in PASS/FAIL |
 | `vm/tc-13-agent-conf.sh` | VM | tab Terminal | Thêm localfile `/var/log/soc-replay/*.json` (và nguồn còn thiếu) qua `shared/default/agent.conf` |
 | `vm/tc-14-alerts.sh` | VM | tab Terminal | Chỉ đọc: alert 86601/1006xx/1007xx/8770x trong N phút |
 | `agent/tc-20-check-agent.sh` | Ubuntu 10.10.30.20 | **bạn tự chạy** | Chỉ đọc: agent, Suricata, container, auditd, disk, user cô lập |
@@ -82,10 +85,10 @@ bash ~/soc-oci/tc1-tc3/vm/tc-12-logtest.sh      2>&1 | tee ~/soc-oci/tc-12.log
 ```
 ✅ Đúng khi:
 - `tc-11`: không trùng ID, `wazuh-analysisd -t` không lỗi, dòng cuối `active`.
-- `tc-12`: `7 PASS, 0 FAIL`. Dòng 100604 phải ra level 10, dòng 100701 ra level 12.
+- `tc-12`: `9 PASS, 0 FAIL`. Dòng 100604 phải ra level 10, dòng 100701 ra level 12.
 - Nếu dòng 100602 ra `100700`: vẫn dùng được (pipeline coi cả hai là http), nhưng gửi output cho Claude để chỉnh thứ tự.
 
-📸 **H01**: output `tc-12` (7 PASS). 📸 **H02**: Dashboard → Server management → Rules, lọc `soc_tc_rules.xml`, thấy 8 rule.
+📸 **H01**: output `tc-12` (9 PASS). 📸 **H02**: Dashboard → Server management → Rules, lọc `soc_tc_rules.xml`, thấy 9 rule.
 
 ### 2.3. VM: cho agent đọc log mẫu TC2 và các nguồn còn thiếu
 
@@ -294,7 +297,7 @@ Telegram: **`[P1]`**, `Kết quả: possible_success_http_2xx (HTTP 200)`, 2 đ�
 **5.7. Bằng chứng hành động có hiệu lực:**
 - pfSense → Firewall → Aliases → `SOC_BLOCKLIST` có `10.10.20.40`. 📸 **H28**. Nếu Kali còn kết nối cũ: Diagnostics → States → lọc 10.10.20.40 → Kill.
 - Kali: `bash tc-kali.sh blocked` → ✅ `HTTP 000` (timeout). 📸 **H29**.
-- VM, vài phút sau: `bash ~/soc-oci/tc1-tc3/vm/tc-14-alerts.sh 10` → ✅ có `87701`/`87702` từ 10.10.20.40 (log pfSense về 10.99.0.1). 📸 **H30**.
+- VM, vài phút sau: `bash ~/soc-oci/tc1-tc3/vm/tc-14-alerts.sh 10` → ✅ có `100705` (pfSense chặn 10.10.20.40 → 10.10.30.20:8081; log pfSense về 10.99.0.1). 📸 **H30**.
 - Ubuntu: `sudo docker ps --filter name=socv4-case06-apache` → ✅ `(Paused)`; `sudo journalctl -t soc-isolate -n 3` → ✅ `run: docker pause socv4-case06-apache`. 📸 **H31**.
 
 **5.8. Kết luận và khôi phục lab:**
@@ -350,7 +353,7 @@ Số `Hxx` là số ảnh trong thư mục bằng chứng, khác với ref `E01�
 | H27 | TC2 | Chạy thật + audit | Windows `execute --live` / `audit` |
 | H28 | TC2 | `SOC_BLOCKLIST` có 10.10.20.40 | pfSense |
 | H29 | TC2 | Kali bị chặn (timeout) | Kali `blocked` |
-| H30 | TC2 | Log block pfSense 87701/87702 về SIEM mới | VM `tc-14` |
+| H30 | TC2 | Alert 100705: pfSense chặn Kali → web, về SIEM mới | VM `tc-14` |
 | H31 | TC2 | Container `(Paused)` + log `soc-isolate` | Ubuntu |
 | H32 | TC2 | MTTD/MTTR | Windows `metrics` |
 

@@ -62,7 +62,7 @@ class RuleFileTests(unittest.TestCase):
     def test_ids_are_the_ones_the_pipeline_uses(self):
         collector = json.loads((ROOT / "config" / "collector.json").read_text(encoding="utf-8"))
         known = set(SETTINGS["rules"]) | set(collector["groups"]["CASE06_APACHE_TRAVERSAL"]["rule_ids"])
-        self.assertEqual(set(RULES), {"100601", "100602", "100603", "100604", "100700", "100701", "100702", "100703"})
+        self.assertEqual(set(RULES), {"100601", "100602", "100603", "100604", "100700", "100701", "100702", "100703", "100705"})
         self.assertLessEqual(set(RULES), known)
         self.assertFalse([i for i in RULES if i.startswith("1099")])  # 1099xx is reserved for OCI infrastructure
 
@@ -87,9 +87,10 @@ class RuleFileTests(unittest.TestCase):
         self.assertFalse(pcre("100604", "http.http_user_agent").search(sample("100601")["http"]["http_user_agent"]))
 
     def test_logtest_samples_are_valid_json_with_expected_ids(self):
-        self.assertEqual([s[0] for s in SAMPLES], ["100601", "100604", "100602", "100701", "86601", "100703", "none"])
+        self.assertEqual([s[0] for s in SAMPLES], ["100601", "100604", "100602", "100701", "86601", "100703", "none", "100705", "87701"])
         for s in SAMPLES:
-            json.loads(s[2])
+            if "filterlog" not in s[2]:
+                json.loads(s[2])
 
     def test_scripts_use_lf_and_new_siem(self):
         for path in BUNDLE.rglob("*.sh"):
@@ -101,6 +102,18 @@ class RuleFileTests(unittest.TestCase):
         never = set(SETTINGS["response"]["never_block"])
         self.assertLessEqual({"10.99.0.1", "10.99.0.2", "146.235.20.37"}, never)
         self.assertNotIn("10.10.20.40", never)
+
+
+class BlockEffectTests(DBCase):
+    def test_pfsense_block_after_tc2_joins_case(self):
+        self.add(wazuh_alert("100601", sample("100601") | {"http": {**sample("100601")["http"], "status": 200}}))
+        self.add(wazuh_alert("100701", sample("100701"), 0.012))
+        self.add(wazuh_alert("100705", {"srcip": "10.10.20.40", "dstip": "10.10.30.20", "dstport": "8081", "action": "block",
+                                        "protocol": "tcp"}, 300))
+        self.correlate()
+        case = self.only_case()
+        self.assertEqual(case["evidence_count"], 3)
+        self.assertEqual(RULES["100705"]["if_sid"], ["87701"])
 
 
 class TCScenarioTests(DBCase):

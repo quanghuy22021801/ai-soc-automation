@@ -6,6 +6,7 @@
   config/collector.json -> CASE06_APACHE_TRAVERSAL, tests/):
     100601-100604  Apache CVE-2021-41773/42013 (TC1-TC3)
     100700-100703  hành vi chung (không gắn CVE)
+    100705         pfSense chặn attacker zone -> server zone (bằng chứng block_ip có hiệu lực)
   Không dùng dải 1099xx (dành cho hạ tầng OCI, ví dụ 109910).
 
   Nguồn log trên agent 001 (ubuntu-endpoint, 10.10.30.20):
@@ -108,6 +109,21 @@
     <description>SOC outbound connection from server zone to attacker zone (possible reverse shell / C2)</description>
     <mitre>
       <id>T1071</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="soc_behavior,pfsense,firewall_block,">
+  <!-- 87701 (pfSense drop) is no_log upstream; only 18 drops in 45 s raise 87702. Log every drop from the
+       attacker zone to the server zone so an approved block_ip leaves evidence even for a single request.
+       Kali -> Internet drops (NTP etc.) are not matched, so they never page. -->
+  <rule id="100705" level="8">
+    <if_sid>87701</if_sid>
+    <srcip>10.10.20.0/24</srcip>
+    <dstip>10.10.30.0/24</dstip>
+    <description>SOC pfSense blocked attacker zone $(srcip) -> server zone $(dstip):$(dstport)</description>
+    <mitre>
+      <id>T1190</id>
     </mitre>
   </rule>
 </group>
