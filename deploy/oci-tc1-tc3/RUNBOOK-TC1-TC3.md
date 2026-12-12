@@ -23,14 +23,18 @@
 - **Mỗi case chỉ bắn 1 lần.** Bắn 2 lần thì case có gấp đôi bằng chứng.
 - Mỗi ảnh 📸 chụp nguyên cửa sổ, thấy giờ và tên máy. Đặt tên `Hxx-mo-ta.png`, ví dụ `H06-kali-404.png`.
 - Bước nào ra khác ✅: dừng lại, gửi nguyên output cho Claude.
+- **AI L2 báo `"status": "rate_limited"` (Groq HTTP 429):** gói miễn phí hết hạn mức trong phút, không phải lỗi pipeline. Đợi 1–2 phút, chạy lại `.\Start_M4.ps1 -Once -StartTunnel`, rồi `soc_agent.py show` lại. Lần lỗi không tính là đã chạy nên chu kỳ sau tự chạy lại.
+- `"steps": []` trong `soc_agent.py show` là bình thường: AI thấy bằng chứng trong case đã đủ nên không tra thêm Indexer.
 
 | Mốc | Việc | Ảnh |
 |---|---|---|
 | Trước | Chuẩn bị | H01–H05 |
 | T | TC1 | H06–H12 |
-| T + 16' | TC3 | H13–H19 |
-| T + 32' | TC2 | H20–H32 |
+| T + 16' (tính từ lúc bắn TC1) | TC3 | H13–H19 |
+| ≥ 16' sau lúc bắn TC3 | TC2 | H20–H32 |
 | Sau | Khôi phục lab | — |
+
+Lần chạy 12/12/2026: TC1 bắn 17:02:50, TC3 bắn 17:40:23, nên TC2 bắt đầu từ 17:57.
 
 ---
 
@@ -210,7 +214,7 @@ Muốn xem đánh giá AI L1: `.\.venv\Scripts\python.exe app\m4_ai.py show --as
 scp -r deploy\oci-tc1-tc3\agent <user>@10.10.30.20:~/tc-agent
 ```
 
-### 3.1. Kali: mốc trước khi chặn (từ T + 32')
+### 3.1. Kali: mốc trước khi chặn (ít nhất 16 phút sau lúc bắn TC3)
 ```bash
 date -u; curl -s -o /dev/null -m 5 -w 'GET / -> HTTP %{http_code}\n' http://10.10.30.20:8081/
 ```
@@ -228,6 +232,8 @@ date; bash ~/soc-oci/tc1-tc3/vm/tc-14-alerts.sh 5
 ```
 ✅ `100601` (http **200**) và **`100701`** (lvl 12). 📸 **H22**
 
+🛑 **Dừng ở đây, gửi output `tc-14` cho Claude kiểm tra** trước khi sang bước duyệt. Từ bước 3.6 trở đi là thay đổi thật trên pfSense và Docker.
+
 ### 3.4. Windows (đợi 2–3 phút)
 ```powershell
 .\Start_M4.ps1 -Once -StartTunnel
@@ -240,6 +246,11 @@ $C = "M4E-...."
 .\.venv\Scripts\python.exe app\m4_response.py list --case $C
 ```
 ✅ **2 đề xuất**: `block_ip 10.10.20.40` (ID = `<B>`) và `isolate_container socv4-case06-apache` (ID = `<I>`). 📸 **H24**
+Mã case phải **khác** case TC1 và TC3.
+```powershell
+.\.venv\Scripts\python.exe app\soc_agent.py show --case $C
+```
+✅ Verdict `succeeded`. Nếu `rate_limited` thì xem Quy tắc chung.
 Telegram: `[P1]`, `Kết quả: possible_success_http_2xx (HTTP 200)`. 📸 **H25**
 
 ### 3.5. Analyst duyệt + dry-run
@@ -252,7 +263,7 @@ Telegram: `[P1]`, `Kết quả: possible_success_http_2xx (HTTP 200)`. 📸 **H2
 ✅ Cả hai in `SOC_ACTION MODE=dry_run ...`, lab chưa đổi gì. 📸 **H26**
 
 ### 3.6. Chạy thật ⚠️ (đổi pfSense và Docker thật)
-Mở `config\soc.json`, sửa `"execute_live": false` thành `"execute_live": true`, lưu lại.
+Chỉ làm khi bước 3.5 đã in `MODE=dry_run` cho cả hai đề xuất. Mở `config\soc.json`, sửa `"execute_live": false` thành `"execute_live": true`, lưu lại.
 ```powershell
 .\.venv\Scripts\python.exe app\soc_actions.py execute --id <B> --operator huy --live
 .\.venv\Scripts\python.exe app\soc_actions.py execute --id <I> --operator huy --live
@@ -287,7 +298,7 @@ Mở `config\soc.json`, sửa `"execute_live": false` thành `"execute_live": tr
 
 ---
 
-## Phần 4. Khôi phục lab
+## Phần 4. Khôi phục lab (bắt buộc ngay sau khi chụp xong H32)
 
 1. Windows: `ssh -o BatchMode=yes soc-docker -- docker unpause socv4-case06-apache`
 2. pfSense: Firewall → Aliases → `SOC_BLOCKLIST` → xoá `10.10.20.40` → Save → Apply.
