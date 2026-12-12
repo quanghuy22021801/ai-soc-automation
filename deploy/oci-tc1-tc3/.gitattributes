@@ -1,0 +1,5 @@
+# Scripts and samples run on Linux (VM, agent, Kali): keep LF even when cloned on Windows.
+*.sh   text eol=lf
+*.tsv  text eol=lf
+*.xml  text eol=lf
+*.json text eol=lf

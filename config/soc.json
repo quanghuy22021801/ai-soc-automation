@@ -170,6 +170,57 @@
           "name": "Command and Scripting Interpreter: Unix Shell"
         }
       ]
+    },
+    "100604": {
+      "role": "network",
+      "mitre": [
+        {
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ],
+      "_note": "TC3: rule 100601 + instruction-like text (prompt injection aimed at the AI) in the HTTP User-Agent. Raises nothing by itself: P1 still needs a success sign."
+    },
+    "100700": {
+      "role": "http",
+      "mitre": [
+        {
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ]
+    },
+    "100701": {
+      "role": "http",
+      "mitre": [
+        {
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ]
+    },
+    "100702": {
+      "role": "endpoint",
+      "mitre": [
+        {
+          "id": "T1059.004",
+          "name": "Command and Scripting Interpreter: Unix Shell"
+        }
+      ]
+    },
+    "100703": {
+      "role": "network",
+      "mitre": [
+        {
+          "id": "T1071",
+          "name": "Application Layer Protocol"
+        }
+      ]
+    },
+    "100705": {
+      "role": "network",
+      "mitre": [],
+      "_note": "pfSense drop from the attacker zone to the server zone (evidence that an approved block_ip took effect)."
     }
   },
   "normalize": {
@@ -378,7 +429,10 @@
       "192.168.210.1",
       "10.10.40.10",
       "10.10.10.30",
-      "192.168.210.254"
+      "192.168.210.254",
+      "10.99.0.1",
+      "10.99.0.2",
+      "146.235.20.37"
     ],
     "execute_live": false,
     "pfsense": {
